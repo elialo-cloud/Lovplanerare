@@ -83,7 +83,7 @@ button{cursor:pointer}
 .schedule{display:grid;grid-template-columns:53px minmax(350px,1fr);min-width:405px}
 .time-column{padding-top:0}
 .time-label{height:42px;transform:translateY(-7px);font-size:9px;color:#929d94;text-align:left;font-variant-numeric:tabular-nums}
-.day-track{position:relative;min-height:${(END_HOUR - START_HOUR) * SLOT_HEIGHT}px;border-left:1px solid #e9eee9;border-right:1px solid #e9eee9;background:#fff}
+.day-track{position:relative;min-height:462px;border-left:1px solid #e9eee9;border-right:1px solid #e9eee9;background:#fff}
 .time-slot{height:21px;border-top:1px solid #f0f2ef;position:relative}
 .time-slot.hour-slot{border-top:1px solid #dfe6df}
 .slot-hover-time{position:absolute;left:8px;top:3px;font-size:9px;color:#a6b0a7;opacity:0;pointer-events:none}
