@@ -1,0 +1,336 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Plus, CalendarDays, ChevronDown, ChevronLeft, ChevronRight,
+  Clock3, Trash2, Pencil, X, GripVertical, Sparkles, Copy,
+  Sun, Palette, Dumbbell, Puzzle, Utensils, TreePine, Music,
+  MoreHorizontal, Check, CalendarPlus
+} from 'lucide-react'
+
+const START_HOUR = 7
+const END_HOUR = 18
+const SLOT_HEIGHT = 42
+const DAY_MINUTES = (END_HOUR - START_HOUR) * 60
+
+const starterLibrary = [
+  { id: 'outside', title: 'Utelek', detail: 'Lekar, fotboll, hinderbana', icon: 'sun', color: 'blue', duration: 90 },
+  { id: 'create', title: 'Skapande', detail: 'Pyssel, målning, pärlor', icon: 'palette', color: 'orange', duration: 60 },
+  { id: 'movement', title: 'Rörelse', detail: 'Sport, dans, tävlingar', icon: 'dumbbell', color: 'green', duration: 60 },
+  { id: 'inside', title: 'Inomhuslek', detail: 'Lego, spel, bygglek', icon: 'puzzle', color: 'purple', duration: 60 },
+  { id: 'food', title: 'Mat & bak', detail: 'Mellanmål, bakning', icon: 'food', color: 'yellow', duration: 60 },
+  { id: 'nature', title: 'Utflykt', detail: 'Upptäck närområdet', icon: 'tree', color: 'green', duration: 120 },
+  { id: 'music', title: 'Musik', detail: 'Sång, rytmik, disco', icon: 'music', color: 'pink', duration: 60 }
+]
+
+const iconMap = {
+  sun: Sun, palette: Palette, dumbbell: Dumbbell, puzzle: Puzzle,
+  food: Utensils, tree: TreePine, music: Music, other: Sparkles
+}
+
+const makeDay = (number) => ({
+  id: crypto.randomUUID(),
+  title: ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag', 'Söndag'][((number - 1) % 7)],
+  date: '',
+  activities: []
+})
+
+function readSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('lovplanerare-v1'))
+    if (saved?.days?.length) return saved
+  } catch { /* Start with a blank plan if saved data is unreadable. */ }
+  return { title: 'Nytt lov', days: [makeDay(1), makeDay(2), makeDay(3), makeDay(4), makeDay(5)] }
+}
+
+function timeLabel(minutes) {
+  const hour = Math.floor(minutes / 60)
+  const minute = minutes % 60
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
+
+function Icon({ name, size = 17 }) {
+  const Component = iconMap[name] || Sparkles
+  return <Component size={size} strokeWidth={1.9} />
+}
+
+export default function App() {
+  const [plan, setPlan] = useState(readSaved)
+  const [library, setLibrary] = useState(starterLibrary)
+  const [activeDay, setActiveDay] = useState(0)
+  const [editing, setEditing] = useState(null)
+  const [addingDay, setAddingDay] = useState(false)
+  const [newDayName, setNewDayName] = useState('')
+  const [addingActivity, setAddingActivity] = useState(false)
+  const [newActivity, setNewActivity] = useState({ title: '', detail: '', color: 'blue', duration: 60 })
+  const [dragging, setDragging] = useState(null)
+  const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem('lovplanerare-v1', JSON.stringify(plan))
+  }, [plan])
+
+  const days = plan.days
+  const selectedDay = days[Math.min(activeDay, days.length - 1)]
+
+  const updateDay = (dayId, updater) => {
+    setPlan(current => ({
+      ...current,
+      days: current.days.map(day => day.id === dayId ? updater(day) : day)
+    }))
+  }
+
+  const addDay = () => {
+    const day = makeDay(days.length + 1)
+    if (newDayName.trim()) day.title = newDayName.trim()
+    setPlan(current => ({ ...current, days: [...current.days, day] }))
+    setActiveDay(days.length)
+    setNewDayName('')
+    setAddingDay(false)
+  }
+
+  const removeDay = (dayId) => {
+    if (days.length === 1) {
+      setNotice('Planeringen behöver ha minst en dag.')
+      return
+    }
+    const index = days.findIndex(day => day.id === dayId)
+    setPlan(current => ({ ...current, days: current.days.filter(day => day.id !== dayId) }))
+    setActiveDay(Math.max(0, Math.min(index, days.length - 2)))
+  }
+
+  const addActivityToDay = (dayId, item, start) => {
+    const activity = {
+      id: crypto.randomUUID(),
+      title: item.title,
+      detail: item.detail || '',
+      color: item.color || 'blue',
+      icon: item.icon || 'other',
+      start: Math.max(START_HOUR * 60, Math.min(start, END_HOUR * 60 - 30)),
+      duration: Number(item.duration) || 60
+    }
+    updateDay(dayId, day => ({ ...day, activities: [...day.activities, activity] }))
+  }
+
+  const onDrop = (event, dayId) => {
+    event.preventDefault()
+    const raw = event.dataTransfer.getData('text/plain')
+    if (!raw) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const offsetY = event.clientY - rect.top
+    const slot = Math.max(0, Math.round(offsetY / (SLOT_HEIGHT / 2)))
+    const start = START_HOUR * 60 + slot * 30
+    let payload
+    try { payload = JSON.parse(raw) } catch { return }
+    if (payload.type === 'library') {
+      const item = library.find(entry => entry.id === payload.id)
+      if (item) addActivityToDay(dayId, item, start)
+    } else if (payload.type === 'activity') {
+      const sourceDay = days.find(day => day.activities.some(a => a.id === payload.id))
+      const activity = sourceDay?.activities.find(a => a.id === payload.id)
+      if (!activity) return
+      if (sourceDay.id === dayId) {
+        updateDay(dayId, day => ({ ...day, activities: day.activities.map(a => a.id === activity.id ? { ...a, start } : a) }))
+      } else {
+        updateDay(sourceDay.id, day => ({ ...day, activities: day.activities.filter(a => a.id !== activity.id) }))
+        updateDay(dayId, day => ({ ...day, activities: [...day.activities, { ...activity, start }] }))
+      }
+    }
+    setDragging(null)
+  }
+
+  const saveEdited = () => {
+    if (!editing?.title.trim()) return
+    updateDay(editing.dayId, day => ({
+      ...day,
+      activities: day.activities.map(activity => activity.id === editing.id ? {
+        ...activity,
+        title: editing.title.trim(),
+        detail: editing.detail,
+        start: Number(editing.start),
+        duration: Number(editing.duration),
+        color: editing.color
+      } : activity)
+    }))
+    setEditing(null)
+  }
+
+  const addLibraryItem = () => {
+    if (!newActivity.title.trim()) return
+    setLibrary(current => [...current, {
+      ...newActivity,
+      id: crypto.randomUUID(),
+      icon: 'other',
+      detail: newActivity.detail.trim(),
+      duration: Number(newActivity.duration)
+    }])
+    setNewActivity({ title: '', detail: '', color: 'blue', duration: 60 })
+    setAddingActivity(false)
+  }
+
+  const copyDay = () => {
+    const copy = {
+      ...selectedDay,
+      id: crypto.randomUUID(),
+      title: `${selectedDay.title} (kopia)`,
+      activities: selectedDay.activities.map(activity => ({ ...activity, id: crypto.randomUUID() }))
+    }
+    setPlan(current => ({ ...current, days: [...current.days, copy] }))
+    setActiveDay(days.length)
+  }
+
+  const allActivities = useMemo(() => days.reduce((sum, day) => sum + day.activities.length, 0), [days])
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="Lovplanerare startsida">
+          <span className="brand-mark"><CalendarDays size={20} /></span>
+          <span>lov<span className="brand-light">planerare</span></span>
+        </a>
+        <div className="topbar-right">
+          <span className="save-status"><span className="save-dot" /> Sparas automatiskt</span>
+          <button className="button button-dark button-small" onClick={() => window.print()}>
+            Skriv ut <span className="button-arrow">↗</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="top" className="main-content">
+        <section className="intro">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-line" /> PLANERA TILLSAMMANS</div>
+            <input className="plan-title" value={plan.title} aria-label="Planeringens namn"
+              onChange={event => setPlan(current => ({ ...current, title: event.target.value }))} />
+            <p className="intro-copy">Bygg lovdagarna precis som ni vill ha dem. Dra in aktiviteter, flytta runt och gör planeringen till er.</p>
+          </div>
+          <div className="stats">
+            <div className="stat"><strong>{days.length}</strong><span>planerade dagar</span></div>
+            <div className="stat-divider" />
+            <div className="stat"><strong>{allActivities}</strong><span>aktiviteter</span></div>
+          </div>
+        </section>
+
+        <div className="workspace">
+          <aside className="library-panel">
+            <div className="panel-heading">
+              <div><span className="section-kicker">BYGGSTENAR</span><h2>Aktiviteter</h2></div>
+              <button className="icon-button add-library" onClick={() => setAddingActivity(true)} title="Skapa egen aktivitet"><Plus size={19} /></button>
+            </div>
+            <p className="panel-hint">Dra en aktivitet till schemat för att lägga in den.</p>
+            <div className="library-list">
+              {library.map(item => (
+                <div className="library-item" key={item.id} draggable
+                  onDragStart={event => { event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'library', id: item.id })); event.dataTransfer.effectAllowed = 'copy' }}>
+                  <span className={`activity-icon ${item.color}`}><Icon name={item.icon} /></span>
+                  <span className="library-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
+                  <span className="duration-tag">{item.duration} min</span>
+                  <GripVertical className="grip" size={16} />
+                </div>
+              ))}
+            </div>
+            <button className="add-custom" onClick={() => setAddingActivity(true)}><Plus size={16} /> Skapa egen byggsten</button>
+            <div className="library-tip"><Sparkles size={16} /><span>Tips: Skapa byggstenar som passar just ert fritids. De finns kvar när ni planerar nästa lov.</span></div>
+          </aside>
+
+          <section className="planner-panel">
+            <div className="planner-header">
+              <div><span className="section-kicker">ER PLANERING</span><h2>Lovets dagar</h2></div>
+              <button className="button button-outline button-small" onClick={copyDay}><Copy size={15} /> Kopiera dag</button>
+            </div>
+            <div className="day-strip">
+              <div className="day-tabs">
+                {days.map((day, index) => (
+                  <button key={day.id} className={`day-tab ${activeDay === index ? 'active' : ''}`} onClick={() => setActiveDay(index)}>
+                    <span className="day-number">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="day-name">{day.title}</span>
+                    <span className="day-count">{day.activities.length}</span>
+                  </button>
+                ))}
+              </div>
+              <button className="add-day-button" onClick={() => setAddingDay(true)}><Plus size={17} /><span>Lägg till dag</span></button>
+            </div>
+
+            {selectedDay && <div className="selected-day-heading">
+              <div>
+                <h3>{selectedDay.title}</h3>
+                <span>{selectedDay.activities.length === 0 ? 'Dagen är redo att planeras' : `${selectedDay.activities.length} aktiviteter inlagda`}</span>
+              </div>
+              <div className="day-actions">
+                <button className="icon-button" title="Ta bort dag" onClick={() => removeDay(selectedDay.id)}><Trash2 size={16} /></button>
+              </div>
+            </div>}
+
+            {selectedDay && <div className="schedule-scroll">
+              <div className="schedule">
+                <div className="time-column">
+                  {Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, index) => (
+                    <div className="time-label" key={index}>{timeLabel((START_HOUR + index) * 60)}</div>
+                  ))}
+                </div>
+                <div className="day-track" onDragOver={event => event.preventDefault()} onDrop={event => onDrop(event, selectedDay.id)}>
+                  {Array.from({ length: (END_HOUR - START_HOUR) * 2 }, (_, index) => (
+                    <div className={`time-slot ${index % 2 === 0 ? 'hour-slot' : 'half-slot'}`} key={index}>
+                      {index % 2 === 0 && <span className="slot-hover-time">{timeLabel(START_HOUR * 60 + index * 30)}</span>}
+                    </div>
+                  ))}
+                  {selectedDay.activities.map(activity => {
+                    const top = ((activity.start - START_HOUR * 60) / 30) * (SLOT_HEIGHT / 2)
+                    const height = Math.max(30, (activity.duration / 30) * (SLOT_HEIGHT / 2) - 4)
+                    return <div key={activity.id} className={`planned-activity ${activity.color}`}
+                      style={{ top: `${top + 2}px`, height: `${height}px` }} draggable
+                      onDragStart={event => { event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'activity', id: activity.id })); event.dataTransfer.effectAllowed = 'move'; setDragging(activity.id) }}
+                      onDragEnd={() => setDragging(null)}
+                      onClick={() => setEditing({ ...activity, dayId: selectedDay.id })}
+                      title="Klicka för att redigera • Dra för att flytta">
+                      <span className="planned-icon"><Icon name={activity.icon} size={15} /></span>
+                      <span className="planned-copy"><strong>{activity.title}</strong><small>{timeLabel(activity.start)}–{timeLabel(activity.start + activity.duration)}</small></span>
+                      <Pencil size={13} className="planned-edit" />
+                    </div>
+                  })}
+                  {selectedDay.activities.length === 0 && <div className="empty-hint"><span className="empty-plus"><Plus size={18} /></span><strong>Här börjar planeringen</strong><span>Dra en byggsten hit</span></div>}
+                </div>
+              </div>
+            </div>}
+            <div className="schedule-footer"><Clock3 size={14} /> Visar 07:00–18:00 <span>·</span> Dra aktiviteter för att flytta dem <span>·</span> Klicka för att redigera</div>
+          </section>
+        </div>
+        {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}><X size={14} /></button></div>}
+        <footer className="page-footer"><span>Lovplanerare</span><span>Enklare planering. Roligare lov.</span></footer>
+      </main>
+
+      {addingDay && <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && setAddingDay(false)}>
+        <form className="modal" onSubmit={event => { event.preventDefault(); addDay() }}>
+          <div className="modal-top"><div><span className="section-kicker">UTÖKA PLANERINGEN</span><h2>Lägg till en dag</h2></div><button type="button" className="icon-button" onClick={() => setAddingDay(false)}><X size={18} /></button></div>
+          <label>Dagens namn <span className="optional">(valfritt)</span><input autoFocus value={newDayName} onChange={event => setNewDayName(event.target.value)} placeholder={`Dag ${days.length + 1} eller t.ex. Måndag`} /></label>
+          <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setAddingDay(false)}>Avbryt</button><button className="button button-dark" type="submit"><Plus size={16} /> Lägg till dag</button></div>
+        </form>
+      </div>}
+
+      {addingActivity && <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && setAddingActivity(false)}>
+        <form className="modal" onSubmit={event => { event.preventDefault(); addLibraryItem() }}>
+          <div className="modal-top"><div><span className="section-kicker">BYGG EGET</span><h2>Ny byggsten</h2></div><button type="button" className="icon-button" onClick={() => setAddingActivity(false)}><X size={18} /></button></div>
+          <label>Namn<input autoFocus required value={newActivity.title} onChange={event => setNewActivity(current => ({ ...current, title: event.target.value }))} placeholder="T.ex. Skattjakt" /></label>
+          <label>Kort beskrivning<input value={newActivity.detail} onChange={event => setNewActivity(current => ({ ...current, detail: event.target.value }))} placeholder="Vad ska ni göra?" /></label>
+          <div className="form-row">
+            <label>Ungefärlig längd<select value={newActivity.duration} onChange={event => setNewActivity(current => ({ ...current, duration: event.target.value }))}><option value="30">30 minuter</option><option value="60">1 timme</option><option value="90">1,5 timmar</option><option value="120">2 timmar</option><option value="180">3 timmar</option></select></label>
+            <label>Färg<select value={newActivity.color} onChange={event => setNewActivity(current => ({ ...current, color: event.target.value }))}><option value="blue">Blå</option><option value="orange">Orange</option><option value="green">Grön</option><option value="purple">Lila</option><option value="yellow">Gul</option><option value="pink">Rosa</option></select></label>
+          </div>
+          <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setAddingActivity(false)}>Avbryt</button><button className="button button-dark" type="submit"><Plus size={16} /> Skapa byggsten</button></div>
+        </form>
+      </div>}
+
+      {editing && <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && setEditing(null)}>
+        <form className="modal" onSubmit={event => { event.preventDefault(); saveEdited() }}>
+          <div className="modal-top"><div><span className="section-kicker">ÄNDRA AKTIVITET</span><h2>Redigera byggsten</h2></div><button type="button" className="icon-button" onClick={() => setEditing(null)}><X size={18} /></button></div>
+          <label>Namn<input autoFocus required value={editing.title} onChange={event => setEditing(current => ({ ...current, title: event.target.value }))} /></label>
+          <label>Beskrivning<input value={editing.detail} onChange={event => setEditing(current => ({ ...current, detail: event.target.value }))} /></label>
+          <div className="form-row">
+            <label>Starttid<input type="time" min="07:00" max="17:30" step="1800" value={timeLabel(editing.start)} onChange={event => { const [h,m] = event.target.value.split(':').map(Number); setEditing(current => ({ ...current, start: h * 60 + m })) }} /></label>
+            <label>Längd<select value={editing.duration} onChange={event => setEditing(current => ({ ...current, duration: Number(event.target.value) }))}><option value="30">30 minuter</option><option value="60">1 timme</option><option value="90">1,5 timmar</option><option value="120">2 timmar</option><option value="180">3 timmar</option><option value="240">4 timmar</option></select></label>
+          </div>
+          <label>Färg<select value={editing.color} onChange={event => setEditing(current => ({ ...current, color: event.target.value }))}><option value="blue">Blå</option><option value="orange">Orange</option><option value="green">Grön</option><option value="purple">Lila</option><option value="yellow">Gul</option><option value="pink">Rosa</option></select></label>
+          <div className="modal-actions split-actions"><button type="button" className="button button-danger" onClick={() => { updateDay(editing.dayId, day => ({ ...day, activities: day.activities.filter(a => a.id !== editing.id) })); setEditing(null) }}><Trash2 size={15} /> Ta bort</button><div><button type="button" className="button button-outline" onClick={() => setEditing(null)}>Avbryt</button><button className="button button-dark" type="submit"><Check size={16} /> Spara</button></div></div>
+        </form>
+      </div>}
+    </div>
+  )
+}
