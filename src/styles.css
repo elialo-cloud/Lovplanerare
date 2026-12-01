@@ -127,17 +127,11 @@ button{cursor:pointer}
 
 .day-tab .day-date{font-size:9px;color:#8b978e;font-variant-numeric:tabular-nums;margin-top:-1px}.day-tab.active .day-date{color:#54765c}
 
-/* Simple date-range setup */
-.period-picker{background:#f7faf6;border:1px solid #e4ece3;border-radius:12px;padding:14px 15px;margin:0 0 15px}
-.period-picker-heading{display:flex;flex-direction:column;gap:3px;margin-bottom:11px}
-.period-picker-heading strong{font:700 12px Manrope,sans-serif;color:#344b39}
-.period-picker-heading span{font-size:10px;color:#859187}
-.period-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+/* Enkel start för dagsplaneringen */
+.period-picker{display:flex;align-items:flex-end;gap:10px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #edf0ec}
 .period-date,.period-count{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;color:#69766c}
-.period-date input{height:34px;border:1px solid #dfe7df;border-radius:8px;background:#fff;padding:0 9px;color:#344138;font-size:11px}
-.period-count-buttons{display:flex;gap:4px}
-.period-count-buttons button{width:31px;height:34px;border:1px solid #dfe7df;border-radius:7px;background:#fff;color:#657368;font-size:11px;font-weight:700}
-.period-count-buttons button.selected{background:#294b35;border-color:#294b35;color:#fff}
-.create-period{height:34px;padding:0 12px}
+.period-date input,.period-count select{height:36px;min-width:150px;border:1px solid #dfe7df;border-radius:8px;background:#fff;padding:0 10px;color:#344138;font-size:11px}
+.period-count select{min-width:110px}
+.create-period{height:36px;padding:0 16px}
 .day-date{font-size:9px;color:#829187;white-space:nowrap}
-@media(max-width:700px){.period-controls{align-items:stretch}.period-date{flex:1;min-width:145px}.period-count{width:100%}.period-count-buttons{flex-wrap:wrap}.create-period{width:100%}}
+@media(max-width:540px){.period-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px}.period-date input,.period-count select{width:100%;min-width:0}.create-period{grid-column:1/-1;width:100%}}
