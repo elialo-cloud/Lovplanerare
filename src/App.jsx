@@ -297,6 +297,7 @@ export default function App() {
                   <button key={day.id} className={`day-tab ${activeDay === index ? 'active' : ''}`} onClick={() => setActiveDay(index)}>
                     <span className="day-number">{String(index + 1).padStart(2, '0')}</span>
                     <span className="day-name">{day.title}</span>
+                    {day.date && <span className="day-date">{new Date(day.date + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}</span>}
                     <span className="day-count">{day.activities.length}</span>
                   </button>
                 ))}
