@@ -3,7 +3,7 @@ import {
   Plus, CalendarDays, ChevronDown, ChevronLeft, ChevronRight,
   Clock3, Trash2, Pencil, X, GripVertical, Sparkles, Copy,
   Sun, Palette, Dumbbell, Puzzle, Utensils, TreePine, Music,
-  MoreHorizontal, Check, CalendarPlus
+  MoreHorizontal, Check, CalendarPlus, ImageDown
 } from 'lucide-react'
 
 const START_HOUR = 7
@@ -59,6 +59,7 @@ export default function App() {
   const [editing, setEditing] = useState(null)
   const [addingDay, setAddingDay] = useState(false)
   const [newDayName, setNewDayName] = useState('')
+  const [newDayDate, setNewDayDate] = useState('')
   const [addingActivity, setAddingActivity] = useState(false)
   const [newActivity, setNewActivity] = useState({ title: '', detail: '', color: 'blue', duration: 60 })
   const [dragging, setDragging] = useState(null)
@@ -81,10 +82,13 @@ export default function App() {
 
   const addDay = () => {
     const day = makeDay(days.length + 1)
-    if (newDayName.trim()) day.title = newDayName.trim()
+    day.date = newDayDate
+    if (newDayName.trim()) { day.title = newDayName.trim(); day.titleEdited = true }
+    else if (newDayDate) day.title = new Date(newDayDate + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'long' }).replace(/^./, c => c.toUpperCase())
     setPlan(current => ({ ...current, days: [...current.days, day] }))
     setActiveDay(days.length)
     setNewDayName('')
+    setNewDayDate('')
     setAddingDay(false)
   }
 
@@ -186,6 +190,47 @@ export default function App() {
     setActiveDay(days.length)
   }
 
+  const exportPlanImage = () => {
+    const dayWidth = 340, left = 72, top = 118, hourHeight = 54
+    const dayHeight = (END_HOUR - START_HOUR) * hourHeight
+    const width = left + days.length * dayWidth + 32, height = top + dayHeight + 48
+    const canvas = document.createElement('canvas')
+    canvas.width = width * 2; canvas.height = height * 2
+    const ctx = canvas.getContext('2d'); ctx.scale(2, 2)
+    ctx.fillStyle = '#f6f7f5'; ctx.fillRect(0, 0, width, height)
+    ctx.fillStyle = '#294b35'; ctx.font = '700 25px Arial'; ctx.fillText(plan.title || 'Lovplanering', 28, 42)
+    ctx.fillStyle = '#718078'; ctx.font = '12px Arial'; ctx.fillText(days.length + ' dagar · ' + allActivities + ' aktiviteter', 28, 65)
+    const tones = { blue:['#eaf2fa','#477eae'], orange:['#fbf0e5','#b8783d'], green:['#eaf4ec','#4d8761'], purple:['#f1edf7','#8265a4'], yellow:['#f8f3df','#a78a37'], pink:['#f8edf1','#b56e88'] }
+    days.forEach((day, index) => {
+      const x = left + index * dayWidth
+      ctx.fillStyle = '#fff'; ctx.fillRect(x, 82, dayWidth - 10, dayHeight + 36)
+      ctx.fillStyle = '#294b35'; ctx.font = 'bold 15px Arial'; ctx.fillText(day.title || ('Dag ' + (index + 1)), x + 12, 104)
+      ctx.fillStyle = '#7b887e'; ctx.font = '11px Arial'
+      ctx.fillText(day.date ? new Date(day.date + 'T12:00:00').toLocaleDateString('sv-SE', { day:'numeric', month:'long', year:'numeric' }) : 'Datum ej valt', x + 12, 121)
+      for (let h = 0; h <= END_HOUR - START_HOUR; h++) {
+        const y = top + h * hourHeight; ctx.strokeStyle = '#e5ebe5'; ctx.lineWidth = 1
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dayWidth - 10, y); ctx.stroke()
+        if (h < END_HOUR - START_HOUR) { ctx.fillStyle = '#89958c'; ctx.font = '10px Arial'; ctx.fillText(String(START_HOUR + h).padStart(2,'0') + ':00', x + 5, y + 12) }
+      }
+      day.activities.forEach(activity => {
+        const lane = activity.lane === 1 ? 1 : 0, activityX = x + 58 + lane * 132, activityW = 126
+        const activityY = top + ((activity.start - START_HOUR * 60) / 60) * hourHeight + 3
+        const activityH = Math.max(28, activity.duration / 60 * hourHeight - 6), pair = tones[activity.color] || tones.blue
+        ctx.fillStyle = pair[0]; ctx.strokeStyle = pair[1]; ctx.lineWidth = 1
+        ctx.beginPath(); ctx.roundRect(activityX, activityY, activityW, activityH, 6); ctx.fill(); ctx.stroke()
+        ctx.save(); ctx.beginPath(); ctx.rect(activityX + 6, activityY + 4, activityW - 12, 17); ctx.clip()
+        ctx.fillStyle = '#344138'; ctx.font = 'bold 11px Arial'; ctx.fillText(activity.title, activityX + 7, activityY + 16); ctx.restore()
+        ctx.fillStyle = '#738277'; ctx.font = '9px Arial'; ctx.fillText(timeLabel(activity.start) + '–' + timeLabel(activity.start + activity.duration), activityX + 7, activityY + 29)
+      })
+    })
+    canvas.toBlob(blob => {
+      if (!blob) { setNotice('Kunde inte skapa bilden. Försök igen.'); return }
+      const url = URL.createObjectURL(blob), link = document.createElement('a')
+      link.href = url; link.download = (plan.title || 'lovplanering').trim().replace(/[^a-z0-9åäö_-]+/gi, '-') + '.png'
+      link.click(); URL.revokeObjectURL(url); setNotice('Planeringen har sparats som PNG-bild.')
+    }, 'image/png')
+  }
+
   const allActivities = useMemo(() => days.reduce((sum, day) => sum + day.activities.length, 0), [days])
 
   return (
@@ -197,6 +242,7 @@ export default function App() {
         </a>
         <div className="topbar-right">
           <span className="save-status"><span className="save-dot" /> Sparas automatiskt</span>
+          <button className="button button-outline button-small" onClick={exportPlanImage}><ImageDown size={14} /> Spara som bild</button>
           <button className="button button-dark button-small" onClick={() => window.print()}>
             Skriv ut <span className="button-arrow">↗</span>
           </button>
@@ -259,9 +305,12 @@ export default function App() {
             </div>
 
             {selectedDay && <div className="selected-day-heading">
-              <div>
-                <h3>{selectedDay.title}</h3>
-                <span>{selectedDay.activities.length === 0 ? 'Dagen är redo att planeras' : `${selectedDay.activities.length} aktiviteter inlagda`}</span>
+              <div className="selected-day-info">
+                <div><h3>{selectedDay.title}</h3><span>{selectedDay.activities.length === 0 ? 'Dagen är redo att planeras' : `${selectedDay.activities.length} aktiviteter inlagda`}</span></div>
+                <label className="date-field">Datum<input type="date" value={selectedDay.date || ''} onChange={event => {
+                  const date = event.target.value
+                  updateDay(selectedDay.id, day => ({ ...day, date, title: date && !day.titleEdited ? new Date(date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'long' }).replace(/^./, c => c.toUpperCase()) : day.title }))
+                }} /></label>
               </div>
               <div className="day-actions">
                 <button className="icon-button" title="Ta bort dag" onClick={() => removeDay(selectedDay.id)}><Trash2 size={16} /></button>
@@ -310,7 +359,8 @@ export default function App() {
       {addingDay && <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && setAddingDay(false)}>
         <form className="modal" onSubmit={event => { event.preventDefault(); addDay() }}>
           <div className="modal-top"><div><span className="section-kicker">UTÖKA PLANERINGEN</span><h2>Lägg till en dag</h2></div><button type="button" className="icon-button" onClick={() => setAddingDay(false)}><X size={18} /></button></div>
-          <label>Dagens namn <span className="optional">(valfritt)</span><input autoFocus value={newDayName} onChange={event => setNewDayName(event.target.value)} placeholder={`Dag ${days.length + 1} eller t.ex. Måndag`} /></label>
+          <label>Datum <span className="optional">(valfritt)</span><input type="date" value={newDayDate} onChange={event => setNewDayDate(event.target.value)} /></label>
+          <label>Dagens namn <span className="optional">(valfritt – hämtas från datumet)</span><input autoFocus value={newDayName} onChange={event => setNewDayName(event.target.value)} placeholder={`Dag ${days.length + 1} eller t.ex. Måndag`} /></label>
           <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setAddingDay(false)}>Avbryt</button><button className="button button-dark" type="submit"><Plus size={16} /> Lägg till dag</button></div>
         </form>
       </div>}
