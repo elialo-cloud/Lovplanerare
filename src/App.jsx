@@ -123,12 +123,10 @@ export default function App() {
 
   const onDrop = (event, dayId) => {
     event.preventDefault()
+    const { start, lane } = getDropPosition(event)
+    setDropPreview(null)
     const raw = event.dataTransfer.getData('text/plain')
     if (!raw) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const offsetY = event.clientY - rect.top
-    const slot = Math.max(0, Math.round(offsetY / (SLOT_HEIGHT / 2)))
-    const start = START_HOUR * 60 + slot * 30
     let payload
     try { payload = JSON.parse(raw) } catch { return }
     if (payload.type === 'library') {
@@ -286,8 +284,9 @@ export default function App() {
                   {selectedDay.activities.map(activity => {
                     const top = ((activity.start - START_HOUR * 60) / 30) * (SLOT_HEIGHT / 2)
                     const height = Math.max(30, (activity.duration / 30) * (SLOT_HEIGHT / 2) - 4)
+                    const lane = activity.lane === 1 ? 1 : 0
                     return <div key={activity.id} className={`planned-activity ${activity.color}`}
-                      style={{ top: `${top + 2}px`, height: `${height}px` }} draggable
+                      style={{ top: `${top + 2}px`, height: `${height}px`, left: lane ? 'calc(50% + 3px)' : '7px', right: lane ? '7px' : 'calc(50% + 3px)' }} draggable
                       onDragStart={event => { event.dataTransfer.setData('text/plain', JSON.stringify({ type: 'activity', id: activity.id })); event.dataTransfer.effectAllowed = 'move'; setDragging(activity.id) }}
                       onDragEnd={() => setDragging(null)}
                       onClick={() => setEditing({ ...activity, dayId: selectedDay.id })}
