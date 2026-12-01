@@ -36,7 +36,16 @@ const makeDay = (number) => ({
 function readSaved() {
   try {
     const saved = JSON.parse(localStorage.getItem('lovplanerare-v1'))
-    if (saved?.days?.length) return saved
+    if (Array.isArray(saved?.days) && saved.days.length) {
+      const days = saved.days.filter(Boolean).map((day, index) => ({
+        ...day,
+        id: day.id || crypto.randomUUID(),
+        title: typeof day.title === 'string' && day.title ? day.title : `Dag ${index + 1}`,
+        date: typeof day.date === 'string' ? day.date : '',
+        activities: Array.isArray(day.activities) ? day.activities.filter(Boolean) : []
+      }))
+      if (days.length) return { title: typeof saved.title === 'string' ? saved.title : 'Nytt lov', days }
+    }
   } catch { /* Start with a blank plan if saved data is unreadable. */ }
   return { title: 'Nytt lov', days: [makeDay(1), makeDay(2), makeDay(3), makeDay(4), makeDay(5)] }
 }
@@ -371,7 +380,8 @@ export default function App() {
                       <Pencil size={13} className="planned-edit" />
                     </div>
                   })}
-                  {dropPreview && <div className="drop-preview" style={{ top: `${dropPreview.top + 1}px`, left: dropPreview.lane ? '50%' : '0' }}><span>{timeLabel(dropPreview.start)}</span></div>}\n                  {selectedDay.activities.length === 0 && <div className="empty-hint"><span className="empty-plus"><Plus size={18} /></span><strong>Här börjar planeringen</strong><span>Dra en byggsten hit</span></div>}
+                  {dropPreview && <div className="drop-preview" style={{ top: `${dropPreview.top + 1}px`, left: dropPreview.lane ? '50%' : '0' }}><span>{timeLabel(dropPreview.start)}</span></div>}
+                  {selectedDay.activities.length === 0 && <div className="empty-hint"><span className="empty-plus"><Plus size={18} /></span><strong>Här börjar planeringen</strong><span>Dra en byggsten hit</span></div>}
                 </div>
               </div>
             </div>}
