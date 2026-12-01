@@ -62,6 +62,7 @@ export default function App() {
   const [addingActivity, setAddingActivity] = useState(false)
   const [newActivity, setNewActivity] = useState({ title: '', detail: '', color: 'blue', duration: 60 })
   const [dragging, setDragging] = useState(null)
+  const [dropPreview, setDropPreview] = useState(null)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -97,7 +98,16 @@ export default function App() {
     setActiveDay(Math.max(0, Math.min(index, days.length - 2)))
   }
 
-  const addActivityToDay = (dayId, item, start) => {
+  const getDropPosition = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const offsetY = Math.max(0, Math.min(event.clientY - rect.top, rect.height))
+    const slot = Math.max(0, Math.min((DAY_MINUTES / 30) - 1, Math.round(offsetY / (SLOT_HEIGHT / 2))))
+    const start = START_HOUR * 60 + slot * 30
+    const lane = event.clientX - rect.left < rect.width / 2 ? 0 : 1
+    return { start, lane, top: slot * (SLOT_HEIGHT / 2) }
+  }
+
+  const addActivityToDay = (dayId, item, start, lane = 0) => {
     const activity = {
       id: crypto.randomUUID(),
       title: item.title,
@@ -105,7 +115,8 @@ export default function App() {
       color: item.color || 'blue',
       icon: item.icon || 'other',
       start: Math.max(START_HOUR * 60, Math.min(start, END_HOUR * 60 - 30)),
-      duration: Number(item.duration) || 60
+      duration: Number(item.duration) || 60,
+      lane
     }
     updateDay(dayId, day => ({ ...day, activities: [...day.activities, activity] }))
   }
@@ -122,16 +133,16 @@ export default function App() {
     try { payload = JSON.parse(raw) } catch { return }
     if (payload.type === 'library') {
       const item = library.find(entry => entry.id === payload.id)
-      if (item) addActivityToDay(dayId, item, start)
+      if (item) addActivityToDay(dayId, item, start, lane)
     } else if (payload.type === 'activity') {
       const sourceDay = days.find(day => day.activities.some(a => a.id === payload.id))
       const activity = sourceDay?.activities.find(a => a.id === payload.id)
       if (!activity) return
       if (sourceDay.id === dayId) {
-        updateDay(dayId, day => ({ ...day, activities: day.activities.map(a => a.id === activity.id ? { ...a, start } : a) }))
+        updateDay(dayId, day => ({ ...day, activities: day.activities.map(a => a.id === activity.id ? { ...a, start, lane } : a) }))
       } else {
         updateDay(sourceDay.id, day => ({ ...day, activities: day.activities.filter(a => a.id !== activity.id) }))
-        updateDay(dayId, day => ({ ...day, activities: [...day.activities, { ...activity, start }] }))
+        updateDay(dayId, day => ({ ...day, activities: [...day.activities, { ...activity, start, lane }] }))
       }
     }
     setDragging(null)
@@ -266,7 +277,7 @@ export default function App() {
                     <div className="time-label" key={index}>{timeLabel((START_HOUR + index) * 60)}</div>
                   ))}
                 </div>
-                <div className="day-track" onDragOver={event => event.preventDefault()} onDrop={event => onDrop(event, selectedDay.id)}>
+                <div className="day-track" onDragOver={event => { event.preventDefault(); const p = getDropPosition(event); setDropPreview(p) }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDropPreview(null) }} onDrop={event => onDrop(event, selectedDay.id)}>
                   {Array.from({ length: (END_HOUR - START_HOUR) * 2 }, (_, index) => (
                     <div className={`time-slot ${index % 2 === 0 ? 'hour-slot' : 'half-slot'}`} key={index}>
                       {index % 2 === 0 && <span className="slot-hover-time">{timeLabel(START_HOUR * 60 + index * 30)}</span>}
@@ -286,7 +297,7 @@ export default function App() {
                       <Pencil size={13} className="planned-edit" />
                     </div>
                   })}
-                  {selectedDay.activities.length === 0 && <div className="empty-hint"><span className="empty-plus"><Plus size={18} /></span><strong>Här börjar planeringen</strong><span>Dra en byggsten hit</span></div>}
+                  {dropPreview && <div className="drop-preview" style={{ top: `${dropPreview.top + 1}px`, left: dropPreview.lane ? '50%' : '0' }}><span>{timeLabel(dropPreview.start)}</span></div>}\n                  {selectedDay.activities.length === 0 && <div className="empty-hint"><span className="empty-plus"><Plus size={18} /></span><strong>Här börjar planeringen</strong><span>Dra en byggsten hit</span></div>}
                 </div>
               </div>
             </div>}
