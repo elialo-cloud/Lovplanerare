@@ -60,6 +60,8 @@ export default function App() {
   const [addingDay, setAddingDay] = useState(false)
   const [newDayName, setNewDayName] = useState('')
   const [newDayDate, setNewDayDate] = useState('')
+  const [periodStart, setPeriodStart] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })
+  const [periodLength, setPeriodLength] = useState(5)
   const [addingActivity, setAddingActivity] = useState(false)
   const [newActivity, setNewActivity] = useState({ title: '', detail: '', color: 'blue', duration: 60 })
   const [dragging, setDragging] = useState(null)
@@ -92,6 +94,22 @@ export default function App() {
     setAddingDay(false)
   }
 
+  const createPeriod = () => {
+    if (!periodStart) { setNotice('Välj första datumet först.'); return }
+    if (days.some(day => day.activities.length) && !window.confirm('Det finns redan aktiviteter i planeringen. Vill du ersätta dagarna och deras aktiviteter?')) return
+    const [year, month, date] = periodStart.split('-').map(Number)
+    const start = new Date(year, month - 1, date, 12)
+    const nextDays = Array.from({ length: periodLength }, (_, index) => {
+      const current = new Date(start)
+      current.setDate(start.getDate() + index)
+      const iso = `${current.getFullYear()}-${String(current.getMonth()+1).padStart(2,'0')}-${String(current.getDate()).padStart(2,'0')}`
+      const weekday = current.toLocaleDateString('sv-SE', { weekday: 'long' }).replace(/^./, c => c.toUpperCase())
+      return { id: crypto.randomUUID(), title: weekday, titleEdited: false, date: iso, activities: [] }
+    })
+    setPlan(current => ({ ...current, days: nextDays }))
+    setActiveDay(0)
+    setNotice(`${periodLength} separata dagar skapade.`)
+  }
   const removeDay = (dayId) => {
     if (days.length === 1) {
       setNotice('Planeringen behöver ha minst en dag.')
@@ -290,6 +308,16 @@ export default function App() {
             <div className="planner-header">
               <div><span className="section-kicker">ER PLANERING</span><h2>Lovets dagar</h2></div>
               <button className="button button-outline button-small" onClick={copyDay}><Copy size={15} /> Kopiera dag</button>
+            </div>
+            <div className="period-picker">
+              <div className="period-picker-heading"><strong>Skapa dagsplanering</strong><span>Välj första datum och hur många dagar du vill planera.</span></div>
+              <div className="period-controls">
+                <label className="period-date">Första dagen<input type="date" value={periodStart} onChange={event => setPeriodStart(event.target.value)} /></label>
+                <div className="period-count"><span>Antal dagar</span><div className="period-count-buttons">
+                  {[1,2,3,4,5,7,10,14].map(count => <button type="button" key={count} className={periodLength === count ? "selected" : ""} onClick={() => setPeriodLength(count)}>{count}</button>)}
+                </div></div>
+                <button className="button button-dark create-period" onClick={createPeriod}><CalendarPlus size={15} /> Skapa dagar</button>
+              </div>
             </div>
             <div className="day-strip">
               <div className="day-tabs">
