@@ -310,14 +310,11 @@ export default function App() {
               <button className="button button-outline button-small" onClick={copyDay}><Copy size={15} /> Kopiera dag</button>
             </div>
             <div className="period-picker">
-              <div className="period-picker-heading"><strong>Skapa dagsplanering</strong><span>Välj första datum och hur många dagar du vill planera.</span></div>
-              <div className="period-controls">
-                <label className="period-date">Första dagen<input type="date" value={periodStart} onChange={event => setPeriodStart(event.target.value)} /></label>
-                <div className="period-count"><span>Antal dagar</span><div className="period-count-buttons">
-                  {[1,2,3,4,5,7,10,14].map(count => <button type="button" key={count} className={periodLength === count ? "selected" : ""} onClick={() => setPeriodLength(count)}>{count}</button>)}
-                </div></div>
-                <button className="button button-dark create-period" onClick={createPeriod}><CalendarPlus size={15} /> Skapa dagar</button>
-              </div>
+              <label className="period-date">Startdatum<input type="date" value={periodStart} onChange={event => setPeriodStart(event.target.value)} /></label>
+              <label className="period-count">Antal dagar<select value={periodLength} onChange={event => setPeriodLength(Number(event.target.value))}>
+                {Array.from({ length: 14 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} {index === 0 ? 'dag' : 'dagar'}</option>)}
+              </select></label>
+              <button className="button button-dark create-period" onClick={createPeriod}>Skapa dagar</button>
             </div>
             <div className="day-strip">
               <div className="day-tabs">
