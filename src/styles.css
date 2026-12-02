@@ -15,3 +15,31 @@
 .item-info b{font-size:11px}
 .library-panel .outline.full{font-size:11px}
 @media(max-width:600px){.activity-card{min-height:18px;padding:3px}.activity-card small{font-size:7px}.add-mini{font-size:9px;padding:5px}}
+
+/* Smoothare schema, tydligare tider och bättre aktivitetskort */
+.schedule-panel{padding:20px 20px 22px}
+.schedule-head{margin-bottom:18px}
+.schedule-head h3{font-size:18px;letter-spacing:-.25px}
+.schedule-head .time-range{font-size:13px!important;font-variant-numeric:tabular-nums;background:#f3f6f2;padding:7px 10px;border-radius:8px}
+.schedule-grid{grid-template-columns:58px minmax(0,1fr) minmax(0,1fr);min-height:640px;border-top:0;position:relative}
+.time-axis{height:640px;justify-content:space-between;padding:0 10px 0 0;color:#627267;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.lane{height:640px;min-height:640px;border-left:1px solid #e8eee8;background:repeating-linear-gradient(to bottom,transparent 0,transparent 19px,#edf1ed 19px,#edf1ed 20px);border-radius:8px;transition:background-color .15s ease}
+.lane:nth-child(2),.lane:nth-child(3){border-right:1px solid #edf1ed}
+.slot{height:20px;border-bottom:1px solid #f0f3f0;pointer-events:none}
+.slot.hour-slot{border-bottom-color:#dfe7df}
+.lane:has(.drop-indicator){background-color:#f8fbf8}
+.activity-card{left:6px;right:6px;min-height:24px;padding:7px 9px;gap:4px;border:1px solid color-mix(in srgb,var(--edge) 80%,white);border-left:4px solid var(--edge);border-radius:9px;box-shadow:0 2px 6px #263b2b0d;transition:box-shadow .16s ease,transform .16s ease,border-color .16s ease;cursor:grab}
+.activity-card:hover{z-index:4;box-shadow:0 5px 16px #263b2b1c;transform:translateY(-1px)}
+.activity-card:active{transform:scale(.99);cursor:grabbing}
+.activity-title{font-size:12px;line-height:1.25;gap:6px}
+.activity-title svg{width:14px;height:14px;flex:none}
+.activity-title b{font-weight:700}
+.activity-card small{font-size:10px;line-height:1.25;color:#5e6e62;font-variant-numeric:tabular-nums}
+.drop-indicator{position:absolute;left:0;right:0;height:0;border-top:2px solid #39784b;z-index:8;pointer-events:none}
+.drop-indicator:after{content:'';position:absolute;left:-4px;top:-5px;width:8px;height:8px;background:#39784b;border-radius:50%}
+.drop-indicator span{position:absolute;left:7px;top:-13px;background:#2f6840;color:white;border-radius:5px;padding:3px 6px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 7px #18332233}
+.library-item,.day-chip,.primary,.ghost,.mini,.icon-btn{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.day-chip:hover,.library-item:hover{transform:translateY(-1px);box-shadow:0 4px 12px #243b2910}
+button:focus-visible,.activity-card:focus-visible{outline:3px solid #9fc5a6;outline-offset:2px}
+@media(max-width:600px){.schedule-panel{padding:12px}.schedule-grid{grid-template-columns:43px minmax(0,1fr) minmax(0,1fr);min-height:560px}.time-axis{height:560px;font-size:9px}.lane{height:560px;min-height:560px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 16px,#edf1ed 16px,#edf1ed 17px)}.slot{height:17.5px}.activity-card{left:3px;right:3px;padding:5px 6px;border-radius:7px}.activity-title{font-size:10px}.activity-title svg{width:11px;height:11px}.activity-card small{font-size:8px}}
+@media print{.schedule-grid,.lane,.time-axis{min-height:640px;height:640px}.activity-card{box-shadow:none;transform:none}}
