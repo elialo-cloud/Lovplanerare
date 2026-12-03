@@ -524,3 +524,11 @@
   .pageTitle.compactPageTitle .headingField:first-child{grid-column:1/-1}
   .dayInfoBar{grid-template-columns:1fr}
 }
+
+
+/* Startdatum väljs en gång när planeringen skapas */
+.setupDateField{display:flex;flex-direction:column;gap:7px;width:min(100%,280px);margin:18px auto 4px;text-align:left}
+.setupDateField span{font-size:12px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#718176}
+.setupDateField input{width:100%;min-height:46px;padding:9px 12px;border:1px solid #d5e2d7;border-radius:12px;background:#fbfdfb;color:#2d4233;font:800 16px Nunito,system-ui,sans-serif}
+.setupDateField input:focus{border-color:#76a982;outline:2px solid #e6f2e8}
+.setupCard .helper{max-width:320px;margin:12px auto 18px;line-height:1.45}
