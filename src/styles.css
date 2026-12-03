@@ -248,3 +248,103 @@
   .dayInfoCard .addStaff{min-width:110px;max-width:180px}
   .dayInfoCard .addStaff input{padding:6px 8px;font-size:11px}
 }
+
+
+/* Ny arbetsyta: en enda bred planeringstavla med tidslinjen i centrum */
+@media (min-width:701px){
+  .topbar{height:56px;padding-left:22px;padding-right:22px}
+  .topbar .brand{font-size:18px}
+  .topbar .printButton{padding:8px 12px;font-size:13px}
+  .dayTabs{min-height:60px;padding:7px 22px;gap:12px}
+  .dayTab{min-width:88px;padding:6px 10px}
+  .dayTab.active{padding:5px 9px}
+  .workspace{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"title" "info" "activities" "schedule";
+    gap:7px;
+    padding:8px 22px 18px;
+    max-width:none;
+  }
+  .mainColumn{display:contents}
+  .pageTitle{grid-area:title;margin:0!important;min-height:34px}
+  .pageTitle.compactPageTitle{align-items:center;gap:22px}
+  .headingField{flex-direction:row;align-items:center;gap:8px}
+  .headingField>span{white-space:nowrap;font-size:9px}
+  .holidayTitleInput{width:190px;font-size:18px;padding:1px 0 3px}
+  .dayHeadingInput{width:170px;font-size:15px;padding:2px 0 3px}
+  .dayProgress{font-size:15px;padding:5px 9px;border-radius:9px}
+  .dayProgress span{font-size:11px}
+  .dayInfoBar{grid-area:info;margin:0!important;min-height:38px;gap:7px}
+  .dayInfoCard{min-height:36px;padding:3px 8px}
+  .dayInfoCard:first-child{flex-basis:160px}
+  .dayInfoCard:last-child{flex:1}
+  .dayInfoTitle h2{font-size:10px}
+  .dayInfoCard .childrenInput input{height:27px;width:48px;font-size:14px}
+  .dayInfoCard .addStaff input{height:26px}
+  .sideColumn{
+    grid-area:activities;
+    display:block;
+    position:static;
+    max-height:none;
+    overflow:visible;
+    padding:0;
+  }
+  .activityShelf{padding:6px 9px;border-radius:10px}
+  .activityShelf .libraryHeading{margin:0 10px 0 0;display:flex;flex:none}
+  .activityShelf .libraryHeading h2{font-size:11px;white-space:nowrap}
+  .activityShelf .libraryHeading p,.activityShelf .libraryHeading>span{display:none}
+  .activityShelf .activityTiles{
+    display:grid;
+    grid-template-columns:repeat(8,minmax(0,1fr));
+    gap:6px;
+  }
+  .activityShelf .activityTile{
+    min-height:38px;
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:5px;
+    padding:4px 6px;
+    border-radius:8px;
+    text-align:left;
+  }
+  .activityShelf .tileEmoji{font-size:17px;width:auto}
+  .activityShelf .activityTile b{font-size:10px;white-space:nowrap}
+  .activityShelf .activityTile small{font-size:9px;margin-left:auto;white-space:nowrap}
+  .activityShelf .addActivityButton{width:auto;margin:5px 0 0;padding:5px 9px;font-size:10px}
+  .timelineCard{grid-area:schedule}
+  .timelineHeader{height:38px;padding:0 12px}
+  .timelineHeader>div{font-size:13px;gap:7px}
+  .timelineHeaderActions{gap:8px}
+  .redDayToggle{padding:4px 8px;font-size:10px}
+  .timeline{height:396px;min-width:0}
+  .hourLabels{width:48px}
+  .hourLabel{left:8px;font-size:10px}
+  .trackArea{left:48px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 17px,#f0f3f0 17px,#f0f3f0 18px,transparent 18px,transparent 35px,#e4ebe5 35px,#e4ebe5 36px)}
+  .trackArea.redDayTrack{background-color:#fff1f1;background-image:linear-gradient(rgba(220,55,55,.08),rgba(220,55,55,.08)),repeating-linear-gradient(to bottom,transparent 0,transparent 17px,#f0dada 17px,#f0dada 18px,transparent 18px,transparent 35px,#edcccc 35px,#edcccc 36px)}
+  .timeBlock{min-height:18px;padding:2px 5px;gap:4px;border-radius:6px}
+  .blockEmoji{font-size:15px}
+  .blockText{gap:0}
+  .blockText b{font-size:10px;line-height:1.05}
+  .blockText small{font-size:8px;line-height:1}
+  .blockStaff{display:none}
+  .shortBlock{padding:1px 4px;gap:0}
+  .shortBlock .blockEmoji,.shortBlock .blockText small,.shortBlock .blockGrip{display:none}
+  .shortBlock .blockText b{font-size:9px}
+}
+@media (max-width:700px){
+  .workspace{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+  .mainColumn{display:flex;flex-direction:column;gap:10px}
+  .sideColumn{order:2;width:100%;position:static;max-height:none;overflow:visible}
+  .timeline{height:396px}
+  .trackArea{background:repeating-linear-gradient(to bottom,transparent 0,transparent 17px,#f0f3f0 17px,#f0f3f0 18px,transparent 18px,transparent 35px,#e4ebe5 35px,#e4ebe5 36px)}
+  .trackArea.redDayTrack{background-color:#fff1f1;background-image:linear-gradient(rgba(220,55,55,.08),rgba(220,55,55,.08)),repeating-linear-gradient(to bottom,transparent 0,transparent 17px,#f0dada 17px,#f0dada 18px,transparent 18px,transparent 35px,#edcccc 35px,#edcccc 36px)}
+  .timeBlock{min-height:18px;padding:2px 5px}
+  .shortBlock .blockEmoji,.shortBlock .blockText small,.shortBlock .blockGrip{display:none}
+  .shortBlock .blockText b{font-size:9px}
+  .activityShelf .activityTiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .activityShelf .activityTile{min-height:40px;padding:4px;flex-direction:row;gap:4px}
+  .activityShelf .tileEmoji{font-size:17px}
+  .activityShelf .activityTile b{font-size:10px}
+  .activityShelf .activityTile small{display:none}
+}
