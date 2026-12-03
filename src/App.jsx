@@ -105,7 +105,7 @@ return <div className="app">
 <label>Starttid<input type="time" step="900" value={clock(selected.start)} onChange={e=>{const[h,m]=e.target.value.split(':').map(Number);updateSelected({start:snap(h*60+m)})}}/></label>
 <label>Hur länge?<select value={selected.duration} onChange={e=>updateSelected({duration:Number(e.target.value)})}>{[15,30,45,60,90,120,150,180,240].map(n=><option key={n} value={n}>{n<60?n+' minuter':n/60+' timme'+(n>60?'r':'')}</option>)}</select></label>
 <label>Ansvarig personal<select value={selected.staff||''} onChange={e=>updateSelected({staff:e.target.value})}><option value="">Välj personal</option>{day.staff.map(name=><option key={name} value={name}>{name}</option>)}</select></label>
-<button className="deleteActivity" onClick={()=>{patchDay(d=>({...d,activities:d.activities.filter(a=>a.id!==selected.id)}));setSelectedId(null)}}><Trash2 size={17}/> Ta bort aktiviteten</button>
+<div className="activityModalActions"><button className="doneActivity" onClick={()=>setSelectedId(null)}><Check size={18}/> Klar</button><button className="deleteActivity" onClick={()=>{patchDay(d=>({...d,activities:d.activities.filter(a=>a.id!==selected.id)}));setSelectedId(null)}}><Trash2 size={17}/> Ta bort</button></div>
 </section></div>}
 </div>
 }
