@@ -37,3 +37,8 @@
 .activityModal input,.activityModal select{width:100%;min-height:46px;border:1px solid #dfe8e0;border-radius:11px;padding:10px 12px;background:#fff;color:#2c4033;font-weight:700;font-size:16px}
 @keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:780px){.sideColumn{position:static;max-height:none;overflow:visible;padding:0}.activityShelf{position:static}}
+
+.addDayButton{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;border:1px solid #bcd8c1;background:#edf7ee;color:#326d40;border-radius:11px;padding:10px 13px;font-size:13px;font-weight:900;white-space:nowrap}
+.addDayButton:hover:not(:disabled){background:#e0f0e2;border-color:#8fbd98}
+.addDayButton:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:780px){.addDayButton{order:3}.resetDays{order:4}}
