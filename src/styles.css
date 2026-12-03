@@ -42,3 +42,23 @@
 .addDayButton:hover:not(:disabled){background:#e0f0e2;border-color:#8fbd98}
 .addDayButton:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:780px){.addDayButton{order:3}.resetDays{order:4}}
+
+/* Kompakt dagsinfo direkt ovanför schemat */
+.dayInfoBar{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);gap:10px;margin:0 0 14px;align-items:stretch}
+.dayInfoCard{min-width:0;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fff;border:1px solid #e1e9e2;border-radius:13px}
+.dayInfoTitle{display:flex;align-items:center;gap:7px;flex:none}
+.dayInfoTitle h2{margin:0;font-size:12px;font-weight:900;white-space:nowrap}
+.dayInfoTitle p{display:none}
+.dayInfoIcon{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-size:17px}
+.dayInfoCard .childrenInput{margin:0;gap:6px;min-width:0}
+.dayInfoCard .childrenInput input{width:64px;height:34px;padding:4px 7px;border:1px solid #dce8dd;border-radius:8px;font-size:17px}
+.dayInfoCard .childrenInput span{font-size:11px}
+.dayInfoCard:has(.staffList){flex-wrap:wrap}
+.dayInfoCard .staffList{display:flex;flex:1;min-width:80px;flex-wrap:wrap;gap:5px;margin:0}
+.dayInfoCard .staffChip{padding:4px 7px 4px 8px;font-size:11px}
+.dayInfoCard .staffChip svg{width:13px;height:13px}
+.dayInfoCard .addStaff{display:flex;flex:1;min-width:125px;gap:5px}
+.dayInfoCard .addStaff input{padding:7px 9px;font-size:11px}
+.dayInfoCard .addStaff button{width:31px;flex:none}
+@media(max-width:780px){.dayInfoBar{grid-template-columns:1fr 2fr}.dayInfoCard{padding:8px}}
+@media(max-width:520px){.dayInfoBar{grid-template-columns:1fr;gap:7px}.dayInfoCard:has(.staffList){align-items:flex-start}}
