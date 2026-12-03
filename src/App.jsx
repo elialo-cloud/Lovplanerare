@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Minus, Trash2, Printer, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown } from 'lucide-react'
-const START=420, END=1080, HOUR_HEIGHT=78
+const START=420, END=1080, HOUR_HEIGHT=52
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
 const clock=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')
 const snap=v=>Math.max(START,Math.min(END-15,Math.round(v/15)*15))
