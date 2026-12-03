@@ -886,3 +886,138 @@
   .timelineCard{margin-left:10px}
   .sideColumn,.dayTabs,.settingsStrip{margin-right:8px}
 }
+
+
+/* Schema och aktivitetsbibliotek delar samma kort – aktiviteterna sitter till höger */
+@media (min-width:701px){
+  .app{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(270px,330px);
+    grid-template-rows:72px minmax(0,1fr);
+    column-gap:16px;
+    row-gap:0;
+    align-items:start;
+    min-height:100vh;
+  }
+  .topbar{grid-column:1/-1;grid-row:1}
+  .workspace{display:contents}
+  .mainColumn{display:contents}
+  .timelineCard{
+    grid-column:1;
+    grid-row:2;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    width:auto;
+    margin:12px 0 16px 18px;
+    overflow:hidden;
+  }
+  .timelineHeader{flex:none}
+  .settingsStrip{
+    display:grid;
+    grid-template-columns:minmax(150px,.8fr) minmax(0,1.5fr);
+    gap:9px;
+    align-items:stretch;
+    margin:0;
+    padding:9px 11px;
+    border:0;
+    border-bottom:1px solid #e6ece6;
+    border-radius:0;
+    background:#fbfdfb;
+  }
+  .settingsStrip .pageTitle.compactPageTitle{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:5px;
+    margin:0!important;
+    padding:0;
+    border:0;
+    background:transparent;
+  }
+  .settingsStrip .pageTitle.compactPageTitle::before,
+  .settingsStrip .dayInfoBar::before{display:none}
+  .settingsStrip .headingField{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .settingsStrip .headingField>span{font-size:9px}
+  .settingsStrip .holidayTitleInput,.settingsStrip .dayHeadingInput{width:100%;min-height:29px;padding:4px 6px;font-size:11px}
+  .settingsStrip .dayInfoBar{
+    display:grid;
+    grid-template-columns:minmax(90px,.55fr) minmax(0,1.45fr);
+    gap:7px;
+    margin:0!important;
+    align-items:stretch;
+  }
+  .settingsStrip .dayInfoCard,.settingsStrip .dayInfoCard:first-child,.settingsStrip .dayInfoCard:last-child{
+    width:100%;min-width:0;min-height:0;padding:6px 7px;gap:4px;
+    border:1px solid #e5ece5;border-radius:8px;background:#fff;
+  }
+  .settingsStrip .dayInfoTitle{gap:4px}
+  .settingsStrip .dayInfoTitle h2,.settingsStrip .dayInfoCard:last-child .dayInfoTitle h2{font-size:10px}
+  .settingsStrip .dayInfoTitle p{font-size:9px}
+  .settingsStrip .dayInfoIcon{width:20px;height:20px;font-size:12px}
+  .settingsStrip .dayInfoCard .childrenInput{gap:3px;margin:0}
+  .settingsStrip .dayInfoCard .childrenInput input{width:48px;height:27px;padding:3px 5px;font-size:14px}
+  .settingsStrip .dayInfoCard .childrenInput span{font-size:9px}
+  .settingsStrip .dayInfoCard .staffList{gap:3px}
+  .settingsStrip .dayInfoCard .staffChip{font-size:9px;padding:2px 4px}
+  .settingsStrip .dayInfoCard .addStaff{min-width:0;max-width:none;flex:1 1 100%;margin:2px 0 0}
+  .settingsStrip .dayInfoCard .addStaff input{height:25px;padding:3px 5px;font-size:9px}
+  .settingsStrip .dayInfoCard .addStaff button{height:25px;width:26px}
+  .scheduleBody{
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(190px,1fr);
+    gap:10px;
+    padding:10px;
+    min-height:0;
+    flex:1 1 auto;
+    align-items:start;
+  }
+  .timelineScroll{
+    min-width:0;
+    min-height:calc(100vh - 245px);
+    max-height:calc(100vh - 245px);
+    overflow:auto;
+  }
+  .timeline{height:572px;min-width:0}
+  .scheduleLibrary{min-width:0;max-height:calc(100vh - 250px);overflow-y:auto}
+  .scheduleLibrary .activityShelf{
+    padding:8px;
+    border:1px solid #e1e9e2;
+    border-radius:10px;
+    background:#fff;
+  }
+  .scheduleLibrary .libraryHeading{margin-bottom:7px}
+  .scheduleLibrary .libraryHeading h2{font-size:13px}
+  .scheduleLibrary .libraryHeading p{display:block;font-size:9px;line-height:1.25}
+  .scheduleLibrary .libraryHeading>span{font-size:16px}
+  .scheduleLibrary .activityTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .scheduleLibrary .activityTile{min-height:49px;padding:5px 3px;gap:2px;border-radius:8px}
+  .scheduleLibrary .tileEmoji{font-size:19px}
+  .scheduleLibrary .activityTile b{font-size:10px;line-height:1.1}
+  .scheduleLibrary .activityTile small{font-size:9px}
+  .scheduleLibrary .addActivityButton{margin-top:7px;padding:7px 5px;font-size:10px}
+  .dayTabs{
+    grid-column:2;grid-row:2;align-self:start;
+    display:flex;flex-direction:column;gap:6px;
+    margin:12px 14px 0 0;padding:8px 10px;
+    border:1px solid #e1e9e2;border-radius:10px;background:#fff;
+  }
+  .sideColumn{display:none}
+}
+@media (min-width:701px) and (max-width:1050px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(250px,290px);column-gap:10px}
+  .timelineCard{margin-left:10px}
+  .scheduleBody{grid-template-columns:minmax(0,1.65fr) minmax(155px,1fr);gap:7px;padding:7px}
+  .settingsStrip{grid-template-columns:1fr}
+  .settingsStrip .pageTitle.compactPageTitle{grid-template-columns:1fr 1fr}
+  .settingsStrip .dayInfoBar{grid-template-columns:minmax(85px,.55fr) minmax(0,1.45fr)}
+}
+@media (max-width:700px){
+  .scheduleBody{display:flex;flex-direction:column;gap:10px}
+  .timelineScroll{width:100%;overflow:auto}
+  .scheduleLibrary{width:100%}
+  .scheduleLibrary .activityTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .settingsStrip{display:flex;flex-direction:column;gap:8px;margin:0;padding:10px}
+  .settingsStrip .pageTitle.compactPageTitle{display:grid;grid-template-columns:1fr 1fr;margin:0!important}
+  .settingsStrip .dayInfoBar{display:grid;grid-template-columns:1fr 1fr;margin:0!important}
+  .sideColumn{display:none}
+}
