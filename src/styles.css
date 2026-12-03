@@ -85,3 +85,8 @@
 .trackArea.redDayTrack{background-color:#fff1f1;background-image:linear-gradient(rgba(220,55,55,.08),rgba(220,55,55,.08)),repeating-linear-gradient(to bottom,transparent 0,transparent 38px,#f0dada 38px,#f0dada 39px,transparent 39px,transparent 77px,#edcccc 77px,#edcccc 78px)}
 @media(max-width:600px){.timelineHeader{padding:0 12px}.timelineHeaderActions{gap:6px}.redDayToggle{padding:6px 7px;font-size:10px}.timelineHeaderActions>span{font-size:10px}}
 @media print{.redDayToggle{display:none!important}}
+
+.activityModalActions{display:flex;gap:10px;margin-top:18px}
+.activityModalActions .doneActivity{flex:1;min-height:48px;border:0;border-radius:11px;background:#367b4a;color:#fff;padding:11px 14px;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.activityModalActions .doneActivity:hover{background:#2d6d40}
+.activityModalActions .deleteActivity{flex:1;margin-top:0;min-height:48px}
