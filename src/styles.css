@@ -705,3 +705,38 @@
   .settingsStrip .pageTitle.compactPageTitle{order:1}
   .settingsStrip .dayInfoBar{order:2}
 }
+
+
+/* Korrekt tvåspaltslayout: schemat fyller hela vänsterspalten */
+@media (min-width:701px){
+  .app{
+    display:grid;
+    grid-template-columns:minmax(0,1.08fr) minmax(370px,.92fr);
+    grid-template-rows:auto auto minmax(620px,auto) auto;
+    column-gap:18px;
+    row-gap:0;
+    align-items:stretch;
+  }
+  .topbar{grid-column:1/-1;grid-row:1}
+  .settingsStrip{grid-column:1/-1;grid-row:2}
+  .workspace{display:contents}
+  .mainColumn{display:contents}
+  .timelineCard{
+    grid-column:1;
+    grid-row:3 / span 2;
+    align-self:stretch;
+    width:auto;
+    min-width:0;
+    margin:0 0 0 18px;
+    display:flex;
+    flex-direction:column;
+  }
+  .timelineScroll{
+    flex:1 1 auto;
+    min-height:620px;
+    max-height:none;
+    overflow:auto;
+  }
+  .dayTabs{grid-column:2;grid-row:3;align-self:start}
+  .sideColumn{grid-column:2;grid-row:4;align-self:start}
+}
