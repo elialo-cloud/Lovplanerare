@@ -454,3 +454,73 @@
 /* Datumfält för varje lovdag */
 @media (min-width:701px){.dayDateInput{width:100%;min-width:0;max-width:none;font:700 13px Nunito,system-ui,sans-serif;color:#314638;padding:4px 6px;border:1px solid #e1e9e2;border-radius:7px;background:#fff}.pageTitle.compactPageTitle .headingField{grid-template-columns:85px minmax(0,1fr)}}
 @media (max-width:700px){.dayDateInput{width:100%;min-width:0;font:700 13px Nunito,system-ui,sans-serif;color:#314638;padding:4px 6px;border:1px solid #e1e9e2;border-radius:7px;background:#fff}}
+
+
+/* Omgjord arbetsyta: balanserad tidslinje och luftig högerspalt */
+@media (min-width:701px){
+  .app{grid-template-columns:minmax(0,1.15fr) minmax(390px,.85fr);column-gap:18px}
+  .timelineCard{margin:12px 0 0 18px;width:calc(100% - 18px);border-radius:15px}
+  .timelineHeader{height:48px;padding:0 15px}
+  .timeline{height:572px}
+  .timelineScroll{overflow:visible}
+  .trackArea{background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f0f3f0 25px,#f0f3f0 26px,transparent 26px,transparent 51px,#e4ebe5 51px,#e4ebe5 52px)}
+  .trackArea.redDayTrack{background-color:#fff1f1;background-image:linear-gradient(rgba(220,55,55,.08),rgba(220,55,55,.08)),repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f0dada 25px,#f0dada 26px,transparent 26px,transparent 51px,#edcccc 51px,#edcccc 52px)}
+  .dayTabs{margin:10px 18px 0 0;padding:12px 14px;gap:10px;border-radius:14px}
+  .dayTabsLabel{font-size:14px}
+  .dayTabList{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:180px}
+  .dayTab{padding:9px 10px;border-radius:10px}
+  .dayTab.active{padding:8px 9px}
+  .dayTab span{font-size:12px;text-transform:capitalize;line-height:1.2}
+  .dayTab small{font-size:10px}
+  .addDayButton,.resetDays{font-size:11px;padding:8px 10px}
+  .sideColumn{margin:0 18px 0 0;display:block}
+  .activityShelf{padding:14px;border-radius:14px;border:1px solid #dfe8e0;background:#fff}
+  .activityShelf .libraryHeading{margin-bottom:10px}
+  .activityShelf .libraryHeading h2{font-size:16px}
+  .activityShelf .libraryHeading p{display:block;font-size:11px}
+  .activityShelf .activityTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .activityShelf .activityTile{min-height:72px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:8px 5px;border:1px solid #e8eee8;border-radius:11px;text-align:center}
+  .activityShelf .tileEmoji{font-size:24px;width:auto}
+  .activityShelf .activityTile b{font-size:11px;white-space:normal;line-height:1.15}
+  .activityShelf .activityTile small{font-size:10px;margin:0}
+  .activityShelf .addActivityButton{margin-top:10px;padding:9px;font-size:12px}
+  .pageTitle.compactPageTitle{margin:0 18px 0 0!important;padding:13px 14px;background:#fff;border:1px solid #e1e9e2;border-radius:13px;gap:10px}
+  .headingField{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .headingField>span{font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:#7a8b7e}
+  .holidayTitleInput,.dayHeadingInput,.dayDateInput{width:100%;min-height:39px;padding:8px 10px;border:1px solid #dce6dd;border-radius:9px;background:#fbfdfb;color:#2d4233;font:700 13px Nunito,system-ui,sans-serif}
+  .holidayTitleInput:focus,.dayHeadingInput:focus,.dayDateInput:focus{border-color:#76a982;outline:2px solid #e6f2e8}
+  .dayInfoBar{margin:0 18px 0 0!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:9px;align-items:start}
+  .dayInfoCard,.dayInfoCard:first-child,.dayInfoCard:last-child{width:100%;min-width:0;min-height:0;padding:11px;border:1px solid #e1e9e2;border-radius:13px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .dayInfoTitle{gap:7px}
+  .dayInfoTitle h2,.dayInfoCard:last-child .dayInfoTitle h2{font-size:12px}
+  .dayInfoIcon{width:28px;height:28px;font-size:16px}
+  .dayInfoCard .childrenInput{margin:0;justify-content:flex-start}
+  .dayInfoCard .childrenInput input{width:100%;height:42px;font-size:20px;text-align:left;padding:6px 10px}
+  .dayInfoCard .childrenInput span{font-size:12px}
+  .dayInfoCard .staffList{min-width:0;display:flex;flex-wrap:wrap;gap:5px;margin:0}
+  .dayInfoCard .staffChip{font-size:10px}
+  .dayInfoCard .addStaff{display:flex;flex:1 1 auto;min-width:0;max-width:none;margin:0}
+  .dayInfoCard .addStaff input{height:36px;font-size:11px}
+  .dayInfoCard .addStaff button{height:36px;width:34px}
+}
+@media (min-width:701px) and (max-width:1050px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(350px,.9fr);column-gap:12px}
+  .timelineCard{margin-left:10px;width:calc(100% - 10px)}
+  .dayTabs,.sideColumn,.pageTitle.compactPageTitle,.dayInfoBar{margin-right:10px!important}
+  .activityShelf .activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dayInfoBar{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .dayTabs{margin:0;padding:12px}
+  .dayTab span{text-transform:capitalize}
+  .pageTitle.compactPageTitle{background:#fff;border:1px solid #e1e9e2;border-radius:12px;padding:12px}
+  .headingField{flex:1;min-width:0}
+  .dayDateInput{width:100%;min-width:0;min-height:38px;padding:7px 8px;border:1px solid #dce6dd;border-radius:8px;background:#fbfdfb;font:700 13px Nunito,system-ui,sans-serif;color:#2d4233}
+  .dayInfoBar{display:grid;grid-template-columns:1fr 1fr}
+  .dayInfoCard{min-width:0;align-items:stretch;flex-direction:column}
+}
+@media (max-width:520px){
+  .pageTitle.compactPageTitle{display:grid;grid-template-columns:1fr 1fr}
+  .pageTitle.compactPageTitle .headingField:first-child{grid-column:1/-1}
+  .dayInfoBar{grid-template-columns:1fr}
+}
