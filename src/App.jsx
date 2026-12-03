@@ -44,8 +44,8 @@ const addOwnActivity=()=>{const title=newActivity.trim();if(!title)return;setDat
 const saveImage=()=>{
  const days=data.days||[];if(!days.length)return;
  const timeW=105,dayW=360,row=54,top=210,width=timeW+days.length*dayW+30,height=top+11*row+65;
- const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext('2d');if(!ctx)return;
+ const scale=Math.min(3,12000/width);const canvas=document.createElement('canvas');canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+ const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);
  const colors={peach:'#fff0e4',green:'#e8f5e9',blue:'#e9f2ff',yellow:'#fff7d9',purple:'#f1ebff',pink:'#ffedf3'};
  const borders={peach:'#e89b63',green:'#69a978',blue:'#7199d4',yellow:'#d8b94f',purple:'#9c80d2',pink:'#d78ca7'};
  ctx.fillStyle='#f5f8f5';ctx.fillRect(0,0,width,height);
