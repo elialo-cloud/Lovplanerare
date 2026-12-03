@@ -131,3 +131,32 @@
   .sideColumn{position:static;max-height:none;overflow:visible}
   .activityShelf{position:static}
 }
+
+
+/* Hela tidslinjen visas utan intern scroll – kompaktare timhöjd */
+.timelineScroll{
+  max-height:none;
+  min-height:0;
+  overflow:visible;
+}
+.timeline{height:572px}
+.trackArea{
+  background:repeating-linear-gradient(to bottom,
+    transparent 0,transparent 25px,#f0f3f0 25px,#f0f3f0 26px,
+    transparent 26px,transparent 51px,#e4ebe5 51px,#e4ebe5 52px);
+}
+.trackArea.redDayTrack{
+  background-color:#fff1f1;
+  background-image:linear-gradient(rgba(220,55,55,.08),rgba(220,55,55,.08)),
+    repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f0dada 25px,#f0dada 26px,
+    transparent 26px,transparent 51px,#edcccc 51px,#edcccc 52px);
+}
+.timeBlock{padding:4px 7px;gap:6px;border-radius:9px}
+.blockEmoji{font-size:20px}
+.blockText b{font-size:12px}
+.blockText small{font-size:10px}
+.timeBlock{min-height:26px}
+@media(max-width:780px){
+  .timelineScroll{max-height:none;min-height:0;overflow:visible}
+  .timeline{height:572px}
+}
