@@ -450,3 +450,7 @@
   .timelineHeader{height:40px}
   .timeline{height:396px}
 }
+
+/* Datumfält för varje lovdag */
+@media (min-width:701px){.dayDateInput{width:100%;min-width:0;max-width:none;font:700 13px Nunito,system-ui,sans-serif;color:#314638;padding:4px 6px;border:1px solid #e1e9e2;border-radius:7px;background:#fff}.pageTitle.compactPageTitle .headingField{grid-template-columns:85px minmax(0,1fr)}}
+@media (max-width:700px){.dayDateInput{width:100%;min-width:0;font:700 13px Nunito,system-ui,sans-serif;color:#314638;padding:4px 6px;border:1px solid #e1e9e2;border-radius:7px;background:#fff}}
