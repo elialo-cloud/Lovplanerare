@@ -62,3 +62,11 @@
 .dayInfoCard .addStaff button{width:31px;flex:none}
 @media(max-width:780px){.dayInfoBar{grid-template-columns:1fr 2fr}.dayInfoCard{padding:8px}}
 @media(max-width:520px){.dayInfoBar{grid-template-columns:1fr;gap:7px}.dayInfoCard:has(.staffList){align-items:flex-start}}
+
+/* Gemensam rubrik för hela lovperioden */
+.holidayTitleInput{display:block;width:min(100%,560px);border:0;border-bottom:2px solid #dce8dd;border-radius:0;background:transparent;padding:0 0 5px;color:#25382d;font:900 34px/1.1 Nunito,system-ui,sans-serif;outline:none}
+.holidayTitleInput:focus{border-bottom-color:#68a477;outline:none}
+.holidayTitleInput::placeholder{color:#a1afa4;opacity:1}
+.currentDayLabel{margin:8px 0 0;color:#77857a;font-size:14px;font-weight:800}
+.blockStaff{font-size:10px;font-weight:900;color:#405f49;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.holidayTitleInput{font-size:28px}}
