@@ -15,3 +15,12 @@
 .printOnly{background:#f8faf8}
 @media(max-width:900px){.activityTiles{grid-template-columns:repeat(4,minmax(105px,1fr));overflow-x:auto}.activityShelf .activityTiles{padding-bottom:4px}}
 @media(max-width:520px){.activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.activityShelf .activityTiles{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.printOnly{display:none}.childrenInput input{height:50px}}
+
+/* Aktivitetslistan ligger i en egen kolumn bredvid tidslinjen */
+.activityShelf{margin-bottom:0;position:sticky;top:16px}
+.activityShelf .activityTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.activityShelf .activityTile{min-height:76px;padding:8px;align-items:center;text-align:center}
+.activityShelf .tileEmoji{font-size:25px}
+.activityShelf .activityTile b{font-size:12px}
+.activityShelf .activityTile small{font-size:10px}
+@media(max-width:780px){.activityShelf{position:static}.activityShelf .activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
