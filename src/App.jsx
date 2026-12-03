@@ -38,7 +38,7 @@ const addStaff=()=>{const name=newStaff.trim();if(!name||day.staff.includes(name
 const addOwnActivity=()=>{const title=newActivity.trim();if(!title)return;setData(d=>({...d,library:[...d.library,{id:uid(),title,emoji:'⭐',color:'purple',duration:60}]}));setNewActivity('');setShowAddActivity(false)}
 const saveImage=()=>{
  const days=data.days||[];if(!days.length)return;
- const timeW=105,dayW=360,row=54,top=150,width=timeW+days.length*dayW+30,height=top+11*row+65;
+ const timeW=105,dayW=360,row=54,top=210,width=timeW+days.length*dayW+30,height=top+11*row+65;
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const colors={peach:'#fff0e4',green:'#e8f5e9',blue:'#e9f2ff',yellow:'#fff7d9',purple:'#f1ebff',pink:'#ffedf3'};
