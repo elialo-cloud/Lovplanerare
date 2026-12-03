@@ -38,37 +38,42 @@ const addStaff=()=>{const name=newStaff.trim();if(!name||day.staff.includes(name
 const addOwnActivity=()=>{const title=newActivity.trim();if(!title)return;setData(d=>({...d,library:[...d.library,{id:uid(),title,emoji:'⭐',color:'purple',duration:60}]}));setNewActivity('');setShowAddActivity(false)}
 const saveImage=()=>{
  const days=data.days||[];if(!days.length)return;
- const width=1400,row=54,dayTop=135,dayHeight=dayTop+11*row+55,gap=28;
- const height=110+days.length*(dayHeight+gap);
+ const timeW=105,dayW=360,row=54,top=150,width=timeW+days.length*dayW+30,height=top+11*row+65;
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const colors={peach:'#fff0e4',green:'#e8f5e9',blue:'#e9f2ff',yellow:'#fff7d9',purple:'#f1ebff',pink:'#ffedf3'};
  const borders={peach:'#e89b63',green:'#69a978',blue:'#7199d4',yellow:'#d8b94f',purple:'#9c80d2',pink:'#d78ca7'};
  ctx.fillStyle='#f5f8f5';ctx.fillRect(0,0,width,height);
- ctx.fillStyle='#263c2e';ctx.font='900 42px Nunito,Arial';
- ctx.fillText(data.holidayTitle||'Lovplanering',54,65);
- ctx.fillStyle='#647568';ctx.font='700 20px Nunito,Arial';
- ctx.fillText(days.length+' dagar · Hela lovplaneringen',56,98);
+ ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(data.holidayTitle||'Lovplanering',35,52);
+ ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · Alla dagar visas bredvid varandra',37,83);
  days.forEach((d,index)=>{
-  const base=110+index*(dayHeight+gap),top=base+dayTop,x0=150,w=1190;
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(30,base,width-60,dayHeight,18);ctx.fill();
-  ctx.fillStyle='#263c2e';ctx.font='900 29px Nunito,Arial';
-  ctx.fillText((index+1)+'. '+(d.label||('Dag '+(index+1))),54,base+42);
-  ctx.fillStyle='#647568';ctx.font='700 17px Nunito,Arial';
-  ctx.fillText('Barn anmälda: '+(Number(d.children)||0)+'     Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),56,base+76);
-  ctx.fillStyle=d.redDay?'#fff0f0':'#fff';ctx.fillRect(x0,top,w,11*row);
-  if(d.redDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x0,top,w,11*row);ctx.fillStyle='#a52e2e';ctx.font='900 18px Nunito,Arial';ctx.fillText('RÖD DAG',x0+15,top+24);}
-  for(let i=0;i<=11;i++){
-   const y=top+i*row;ctx.strokeStyle='#e3ebe4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+w,y);ctx.stroke();
-   if(i<11){ctx.fillStyle='#738278';ctx.font='700 15px Nunito,Arial';ctx.fillText(clock(START+i*60),48,y+5);}
-  }
+  const x=timeW+index*dayW;
+  ctx.fillStyle=d.redDay?'#fff0f0':'#fff';ctx.fillRect(x,100,dayW-5,top-100);
+  if(d.redDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x,100,dayW-5,top-100);}
+  ctx.fillStyle='#263c2e';ctx.font='900 22px Nunito,Arial';ctx.fillText((index+1)+'. '+(d.label||('Dag '+(index+1))),x+12,130,dayW-25);
+  ctx.fillStyle='#647568';ctx.font='700 13px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,151,dayW-25);
+  ctx.fillText('Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),x+12,170,dayW-25);
+  if(d.redDay){ctx.fillStyle='#a52e2e';ctx.font='900 14px Nunito,Arial';ctx.fillText('RÖD DAG',x+12,190);}
+ });
+ const gridTop=top;
+ ctx.fillStyle='#fff';ctx.fillRect(timeW,gridTop,days.length*dayW,11*row);
+ days.forEach((d,index)=>{if(d.redDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(timeW+index*dayW,gridTop,dayW,11*row);}});
+ for(let i=0;i<=11;i++){
+  const y=gridTop+i*row;ctx.strokeStyle='#dfe8e0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(timeW,y);ctx.lineTo(timeW+days.length*dayW,y);ctx.stroke();
+  if(i<11){ctx.fillStyle='#738278';ctx.font='700 15px Nunito,Arial';ctx.fillText(clock(START+i*60),22,y+5);}
+ }
+ for(let i=0;i<=days.length;i++){
+  const x=timeW+i*dayW;ctx.strokeStyle='#dfe8e0';ctx.beginPath();ctx.moveTo(x,100);ctx.lineTo(x,gridTop+11*row);ctx.stroke();
+ }
+ days.forEach((d,index)=>{
+  const dayX=timeW+index*dayW;
   placement(d.activities||[]).forEach(a=>{
-   const x=x0+(a.col/a.total)*w+6,y=top+((a.start-START)/60)*row+3,bw=w/a.total-12,bh=Math.max(32,(a.duration/60)*row-6);
+   const x=dayX+(a.col/a.total)*dayW+5,y=gridTop+((a.start-START)/60)*row+3,bw=dayW/a.total-10,bh=Math.max(32,(a.duration/60)*row-6);
    ctx.fillStyle=colors[a.color]||'#e8f5e9';ctx.strokeStyle=borders[a.color]||'#69a978';ctx.lineWidth=2;
-   ctx.beginPath();ctx.roundRect(x,y,bw,bh,10);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#263c2e';ctx.font='900 16px Nunito,Arial';ctx.fillText((a.emoji||'')+' '+a.title,x+10,y+21,Math.max(35,bw-20));
+   ctx.beginPath();ctx.roundRect(x,y,bw,bh,9);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.fillText((a.emoji||'')+' '+a.title,x+8,y+20,Math.max(30,bw-16));
    ctx.fillStyle='#52665a';ctx.font='700 12px Nunito,Arial';
-   ctx.fillText(clock(a.start)+'–'+clock(a.start+a.duration)+(a.staff?' · '+a.staff:''),x+10,y+Math.min(bh-6,40),Math.max(30,bw-20));
+   ctx.fillText(clock(a.start)+'–'+clock(a.start+a.duration)+(a.staff?' · '+a.staff:''),x+8,y+Math.min(bh-5,39),Math.max(25,bw-16));
   });
  });
  const link=document.createElement('a');
