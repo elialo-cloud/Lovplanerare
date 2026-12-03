@@ -24,3 +24,16 @@
 .activityShelf .activityTile b{font-size:12px}
 .activityShelf .activityTile small{font-size:10px}
 @media(max-width:780px){.activityShelf{position:static}.activityShelf .activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Sidopanelen håller ihop aktivitetslistan och barn-/personaluppgifterna */
+.sideColumn{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 12px 0;scrollbar-width:thin}
+.activityShelf{position:static;top:auto}
+.activityModalBackdrop{position:fixed;inset:0;z-index:1000;background:rgba(22,35,27,.42);display:grid;place-items:center;padding:18px;backdrop-filter:blur(3px)}
+.activityModal{width:min(100%,430px);max-height:min(90vh,700px);overflow-y:auto;background:#fff;border:1px solid #dfe9e0;border-radius:20px;padding:22px;box-shadow:0 20px 70px rgba(20,40,25,.25);animation:modalIn .14s ease-out}
+.activityModal .editHeading h2{font-size:20px}
+.activityModal .editHeading button{width:36px;height:36px;border-radius:10px;background:#f1f5f1;display:grid;place-items:center}
+.activityModal .selectedName{padding:12px;background:#f5f8f5;border-radius:12px}
+.activityModal label{display:flex;flex-direction:column;gap:7px;margin:14px 0;font-size:13px;font-weight:900;color:#607166}
+.activityModal input,.activityModal select{width:100%;min-height:46px;border:1px solid #dfe8e0;border-radius:11px;padding:10px 12px;background:#fff;color:#2c4033;font-weight:700;font-size:16px}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:780px){.sideColumn{position:static;max-height:none;overflow:visible;padding:0}.activityShelf{position:static}}
