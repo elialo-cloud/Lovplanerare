@@ -1,45 +1,47 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Minus, Trash2, Printer, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown } from 'lucide-react'
-const START=420, END=1080, HOUR_HEIGHT=36
-const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random())
-const clock=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')
-const snap=v=>Math.max(START,Math.min(END-15,Math.round(v/15)*15))
+import {
+  START, END, HOUR_HEIGHT, uid, clock, snap, fitActivityTime,
+  addWeekdays, dateForIndex, dayDateLabel, dayDisplayName,
+  placement, normalizeStoredData
+} from './logic.js'
+
 const starter=[
-{id:'a1',title:'Skapande',emoji:'🎨',color:'peach',duration:60},{id:'a2',title:'Utelek',emoji:'🌳',color:'green',duration:60},
-{id:'a3',title:'Utflykt',emoji:'🚌',color:'blue',duration:120},{id:'a4',title:'Rörelselek',emoji:'⚽',color:'yellow',duration:45},
-{id:'a5',title:'Bygg & lego',emoji:'🧱',color:'purple',duration:60},{id:'a6',title:'Mellis',emoji:'🍎',color:'pink',duration:30},
-{id:'a7',title:'Högläsning',emoji:'📚',color:'blue',duration:30},{id:'a8',title:'Fri lek',emoji:'🧸',color:'green',duration:60}]
-const freshDay=i=>({id:uid(),label:'',date:'',children:0,staff:[],activities:[]})
+  {id:'a1',title:'Skapande',emoji:'🎨',color:'peach',duration:60},
+  {id:'a2',title:'Utelek',emoji:'🌳',color:'green',duration:60},
+  {id:'a3',title:'Utflykt',emoji:'🚌',color:'blue',duration:120},
+  {id:'a4',title:'Rörelselek',emoji:'⚽',color:'yellow',duration:45},
+  {id:'a5',title:'Bygg & lego',emoji:'🧱',color:'purple',duration:60},
+  {id:'a6',title:'Mellis',emoji:'🍎',color:'pink',duration:30},
+  {id:'a7',title:'Högläsning',emoji:'📚',color:'blue',duration:30},
+  {id:'a8',title:'Fri lek',emoji:'🧸',color:'green',duration:60}
+]
+const freshDay=()=>({id:uid(),label:'',date:'',children:0,staff:[],activities:[]})
 const localISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-const addWeekdays=(iso,count)=>{const [y,m,d]=iso.split('-').map(Number);const date=new Date(y,m-1,d);let left=count;while(left>0){date.setDate(date.getDate()+1);if(date.getDay()!==0&&date.getDay()!==6)left--}return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
-const dateForIndex=(iso,index)=>{const [y,m,d]=iso.split('-').map(Number);const out=new Date(y,m-1,d);let left=index;while(left>0){out.setDate(out.getDate()+1);if(out.getDay()!==0&&out.getDay()!==6)left--}return [out.getFullYear(),String(out.getMonth()+1).padStart(2,'0'),String(out.getDate()).padStart(2,'0')].join('-')}
-const dayDateLabel=date=>{if(!date)return '';const [y,m,d]=date.split('-').map(Number);return new Intl.DateTimeFormat('sv-SE',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,d))}
-const dayDisplayName=(day,index)=>day.label?.trim()&&!/^Dag \d+$/i.test(day.label.trim())?day.label.trim():(day.date?dayDateLabel(day.date):'Välj datum')
-const initial=()=>{try{const d=JSON.parse(localStorage.getItem('lovplanerare-simple-v1'));if(d?.days?.length)return {...d,library:Array.isArray(d.library)?d.library:starter,days:d.days.map((x,i)=>({...freshDay(i),...x,children:x.children??0,staff:Array.isArray(x.staff)?x.staff:[],activities:Array.isArray(x.activities)?x.activities:[]}))}}catch{}return{days:[],library:starter,activeDay:null}}
-function placement(items){
- const sorted=[...items].sort((a,b)=>a.start-b.start||a.duration-b.duration),out=[];
- let group=[],groupEnd=-1;
- const finish=()=>{if(!group.length)return;const ends=[];const assigned=group.map(a=>{let col=ends.findIndex(end=>end<=a.start);if(col<0)col=ends.length;ends[col]=a.start+a.duration;return{...a,col}});assigned.forEach(a=>out.push({...a,total:Math.max(1,ends.length)}));group=[];groupEnd=-1};
- sorted.forEach(a=>{if(group.length&&a.start>=groupEnd)finish();group.push(a);groupEnd=Math.max(groupEnd,a.start+a.duration)});
- finish();return out;
+const initial=()=>{
+  try{
+    const saved=localStorage.getItem('lovplanerare-simple-v1')
+    if(saved)return normalizeStoredData(JSON.parse(saved),starter)
+  }catch{}
+  return normalizeStoredData(null,starter)
 }
 export default function App(){
-const [data,setData]=useState(initial),[activeId,setActiveId]=useState(data.activeDay||data.days[0]?.id||null),[dayCount,setDayCount]=useState(5),[startDate,setStartDate]=useState(localISO())
+const [data,setData]=useState(initial),[activeId,setActiveId]=useState(data.activeDay||data.days[0]?.id||null),[dayCount,setDayCount]=useState(5),[startDate,setStartDate]=useState(localISO()),[storageError,setStorageError]=useState(false)
 const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useState(false),[selectedId,setSelectedId]=useState(null)
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[showAddActivity,setShowAddActivity]=useState(false)
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
-useEffect(()=>{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}))},[data,activeId])
+useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
 useEffect(()=>{if(day&&day.id!==activeId)setActiveId(day.id)},[day,activeId])
 const patchDay=fn=>setData(d=>({...d,days:d.days.map(x=>x.id===day?.id?fn(x):x)}))
 const placed=useMemo(()=>placement(day?.activities||[]),[day?.activities])
 const createDays=()=>{const days=Array.from({length:dayCount},(_,i)=>({...freshDay(i),date:dateForIndex(startDate,i)}));setData(d=>({...d,days}));setActiveId(days[0].id);setSelectedId(null)}
 const addDay=()=>{if(data.days.length>=20)return;const previous=data.days[data.days.length-1];const next=freshDay(data.days.length);if(previous?.date)next.date=addWeekdays(previous.date,1);setData(d=>({...d,days:[...d.days,next]}));setActiveId(next.id);setSelectedId(null)}
 const getMinute=e=>{const r=e.currentTarget.getBoundingClientRect();return snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60)}
-const addActivity=(item,start)=>{if(!day)return;const a={id:uid(),title:item.title,emoji:item.emoji||'⭐',color:item.color||'green',duration:item.duration||60,start:snap(start),staff:''};patchDay(d=>({...d,activities:[...d.activities,a]}));setSelectedId(a.id)}
-const onDrop=e=>{e.preventDefault();const minute=getMinute(e),raw=e.dataTransfer.getData('text/plain');if(!raw)return;try{const p=JSON.parse(raw);if(p.type==='library'){const item=data.library.find(x=>x.id===p.id);if(item)addActivity(item,minute)}else if(p.type==='move')patchDay(d=>({...d,activities:d.activities.map(x=>x.id===p.id?{...x,start:minute}:x)}))}catch{}setHoverMinute(null);setDragging(false)}
-const updateSelected=patch=>patchDay(d=>({...d,activities:d.activities.map(x=>x.id===selectedId?{...x,...patch}:x)}))
-const addStaff=()=>{const name=newStaff.trim();if(!name||day.staff.includes(name))return;patchDay(d=>({...d,staff:[...d.staff,name]}));setNewStaff('')}
+const addActivity=(item,start)=>{if(!day)return;const times=fitActivityTime(start,item.duration||60);const a={id:uid(),title:item.title,emoji:item.emoji||'⭐',color:item.color||'green',...times,staff:''};patchDay(d=>({...d,activities:[...d.activities,a]}));setSelectedId(a.id)}
+const onDrop=e=>{e.preventDefault();const minute=getMinute(e),raw=e.dataTransfer.getData('text/plain');if(!raw)return;try{const p=JSON.parse(raw);if(p.type==='library'){const item=data.library.find(x=>x.id===p.id);if(item)addActivity(item,minute)}else if(p.type==='move')patchDay(d=>({...d,activities:d.activities.map(x=>x.id===p.id?{...x,...fitActivityTime(minute,x.duration)}:x)}))}catch{}setHoverMinute(null);setDragging(false)}
+const updateSelected=patch=>patchDay(d=>({...d,activities:d.activities.map(x=>{if(x.id!==selectedId)return x;const next={...x,...patch};return {...next,...fitActivityTime(next.start,next.duration)}})}))
+const addStaff=()=>{const name=newStaff.trim();if(!name)return;const duplicate=day.staff.some(existing=>existing.toLocaleLowerCase('sv-SE')===name.toLocaleLowerCase('sv-SE'));if(duplicate){setNewStaff('');return}patchDay(d=>({...d,staff:[...d.staff,name]}));setNewStaff('')}
 const addOwnActivity=()=>{const title=newActivity.trim();if(!title)return;setData(d=>({...d,library:[...d.library,{id:uid(),title,emoji:'⭐',color:'purple',duration:60}]}));setNewActivity('');setShowAddActivity(false)}
 const saveImage=()=>{
  const days=data.days||[];if(!days.length)return;
@@ -87,7 +89,7 @@ const saveImage=()=>{
 }
 if(!data.days.length)return <div className="app setupPage"><div className="setupCard"><div className="logoMark">📋</div><p className="kicker">LOVPLANERAREN</p><h1>Nu planerar vi lovet!</h1><p className="lead">När börjar lovplaneringen och hur många dagar ska ni planera?</p><label className="setupDateField"><span>Första dagen</span><input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)}/></label><div className="numberPicker"><button aria-label="Minska antal dagar" onClick={()=>setDayCount(n=>Math.max(1,n-1))}><Minus/></button><strong>{dayCount}</strong><button aria-label="Öka antal dagar" onClick={()=>setDayCount(n=>Math.min(20,n+1))}><Plus/></button></div><p className="helper">📅 Vardagar skapas automatiskt – helger hoppas över. Välj mellan 1 och 20 dagar.</p><button className="bigPrimary" onClick={createDays}>Skapa {dayCount} dagar <ChevronRight/></button></div></div>
 return <div className="app">
-<header className="topbar"><div className="brand"><span>📋</span><b>Lovplaneraren</b></div><div className="topRight"><span className="saved"><Check size={16}/> Sparas automatiskt</span><button className="printButton" onClick={saveImage}><ImageDown size={18}/> Spara som bild</button><button className="printButton printOnly" onClick={()=>window.print()}><Printer size={18}/> Skriv ut</button></div></header>
+<header className="topbar"><div className="brand"><span>📋</span><b>Lovplaneraren</b></div><div className="topRight">{storageError?<span className="saveError">⚠️ Kunde inte spara lokalt</span>:<span className="saved"><Check size={16}/> Sparas automatiskt</span>}<button className="printButton" onClick={saveImage}><ImageDown size={18}/> Spara som bild</button><button className="printButton printOnly" onClick={()=>window.print()}><Printer size={18}/> Skriv ut</button></div></header>
 <div className="dayTabs"><div className="dayTabsLabel"><CalendarDays size={19}/><b>Välj dag</b></div><div className="dayTabList">{data.days.map((d,i)=><button key={d.id} className={d.id===day.id?'dayTab active':'dayTab'} onClick={()=>{setActiveId(d.id);setSelectedId(null)}}><span>{dayDisplayName(d,i)}</span><small>{d.activities.length?d.activities.length+' aktiviteter':'Planera dag'}</small></button>)}</div><button className="addDayButton" onClick={addDay} disabled={data.days.length>=20}><Plus size={17}/> Lägg till dag</button><button className="resetDays" onClick={()=>{if(confirm('Vill ni börja om och välja antal dagar igen?')){setData(d=>({...d,days:[]}));setActiveId(null)}}}>Ändra antal dagar</button></div>
 <main className="workspace"><section className="mainColumn"><div className="timelineCard"><div className="timelineHeader"><div><Clock3 size={20}/><b>Dagens tider</b>{day.redDay&&<span className="redDayBadge">🔴 RÖD DAG</span>}</div><div className="timelineHeaderActions"><button className={day.redDay?"redDayToggle active":"redDayToggle"} onClick={()=>patchDay(d=>({...d,redDay:!d.redDay}))}>{day.redDay?"✓ Röd dag markerad":"＋ Markera röd dag"}</button><span>07:00–18:00</span></div></div><section className="settingsStrip"><div className="pageTitle compactPageTitle"><label className="headingField"><span>Lovets namn</span><input className="holidayTitleInput" aria-label="Rubrik för hela lovet" value={data.holidayTitle||""} onChange={e=>setData(d=>({...d,holidayTitle:e.target.value}))} placeholder="T.ex. Jullovet"/></label><label className="headingField"><span>Eget namn</span><input id="dayHeading" className="dayHeadingInput" value={day.label||""} onChange={e=>patchDay(d=>({...d,label:e.target.value}))} placeholder={day.date?dayDateLabel(day.date):"Valfritt"}/></label></div>
 <div className="dayInfoBar"><section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon childrenIcon">🧒</span><div><h2>Hur många barn?</h2><p>Antal anmälda idag</p></div></div><div className="childrenInput"><input aria-label="Antal anmälda barn" type="number" min="0" step="1" inputMode="numeric" value={day.children??""} onChange={e=>patchDay(d=>({...d,children:e.target.value===""?"":Math.max(0,Math.floor(Number(e.target.value)||0))}))}/><span>barn</span></div></section>
@@ -103,7 +105,7 @@ return <div className="app">
 <section className="activityModal" role="dialog" aria-modal="true" aria-label="Ändra aktivitet">
 <div className="editHeading"><h2>Ändra aktivitet</h2><button aria-label="Stäng" onClick={()=>setSelectedId(null)}><X/></button></div>
 <div className="selectedName"><span>{selected.emoji}</span><b>{selected.title}</b></div>
-<label>Starttid<input type="time" step="900" value={clock(selected.start)} onChange={e=>{const[h,m]=e.target.value.split(':').map(Number);updateSelected({start:snap(h*60+m)})}}/></label>
+<label>Starttid<input type="time" step="900" value={clock(selected.start)} onChange={e=>{if(!e.target.value)return;const[h,m]=e.target.value.split(':').map(Number);if(Number.isFinite(h)&&Number.isFinite(m))updateSelected({start:snap(h*60+m)})}}/></label>
 <label>Hur länge?<select value={selected.duration} onChange={e=>updateSelected({duration:Number(e.target.value)})}>{[15,30,45,60,90,120,150,180,240].map(n=><option key={n} value={n}>{n<60?n+' minuter':n/60+' timme'+(n>60?'r':'')}</option>)}</select></label>
 <label>Ansvarig personal<select value={selected.staff||''} onChange={e=>updateSelected({staff:e.target.value})}><option value="">Välj personal</option>{day.staff.map(name=><option key={name} value={name}>{name}</option>)}</select></label>
 <div className="activityModalActions"><button className="doneActivity" onClick={()=>setSelectedId(null)}><Check size={18}/> Klar</button><button className="deleteActivity" onClick={()=>{patchDay(d=>({...d,activities:d.activities.filter(a=>a.id!==selected.id)}));setSelectedId(null)}}><Trash2 size={17}/> Ta bort</button></div>
