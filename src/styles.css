@@ -1481,3 +1481,85 @@
   .settingsStrip .pageTitle.compactPageTitle{flex:none;width:100%}
   .settingsStrip .dayInfoBar{flex:none;width:100%}
 }
+
+
+/* Personal: ge tillagda namn en egen synlig rad så de aldrig kläms bort */
+@media (min-width:701px){
+  .settingsStrip .dayInfoCard:last-child{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(115px,185px);
+    grid-template-areas:
+      "heading add"
+      "names names";
+    align-items:center;
+    gap:4px 9px;
+    min-width:0;
+    min-height:0;
+    max-height:none;
+    height:auto;
+    padding:4px 8px;
+    border-left:1px solid #e5ebe5;
+    overflow:visible;
+  }
+  .settingsStrip .dayInfoCard:last-child .dayInfoTitle{
+    grid-area:heading;
+    min-width:0;
+  }
+  .settingsStrip .dayInfoCard:last-child .staffList{
+    grid-area:names;
+    display:flex;
+    flex:initial;
+    flex-wrap:wrap;
+    align-items:center;
+    width:100%;
+    min-width:0;
+    max-height:none;
+    margin:0;
+    gap:4px;
+    overflow:visible;
+  }
+  .settingsStrip .dayInfoCard:last-child .staffList:empty{display:none}
+  .settingsStrip .dayInfoCard:last-child .staffChip{
+    display:inline-flex;
+    flex:none;
+    max-width:100%;
+    padding:3px 7px;
+    border:1px solid #dce9df;
+    border-radius:999px;
+    background:#eaf3ec;
+    color:#365c40;
+    font-size:10px;
+    white-space:nowrap;
+  }
+  .settingsStrip .dayInfoCard:last-child .staffChip span{
+    display:inline-block;
+    overflow:visible;
+  }
+  .settingsStrip .dayInfoCard:last-child .addStaff{
+    grid-area:add;
+    display:flex;
+    flex:initial;
+    width:100%;
+    min-width:0;
+    max-width:none;
+    height:31px;
+    margin:0;
+    gap:4px;
+  }
+  .settingsStrip .dayInfoCard:last-child .addStaff input{
+    display:block;
+    flex:1 1 0;
+    width:0;
+    min-width:0;
+    height:31px;
+    padding:4px 7px;
+    font-size:11px;
+  }
+  .settingsStrip .dayInfoCard:last-child .addStaff button{
+    display:grid;
+    flex:none;
+    width:30px;
+    height:31px;
+    place-items:center;
+  }
+}
