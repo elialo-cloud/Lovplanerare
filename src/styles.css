@@ -1563,3 +1563,26 @@
     place-items:center;
   }
 }
+
+
+/* Debug polish: match the 11-hour 07:00–18:00 grid and report storage errors */
+.saveError{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:#a3463d;
+  font-size:12px;
+  font-weight:800;
+}
+.shortBlock{
+  padding:1px 5px;
+  gap:0;
+}
+.shortBlock .blockEmoji,
+.shortBlock .blockText small,
+.shortBlock .blockGrip{display:none}
+.shortBlock .blockText b{font-size:10px;line-height:1}
+@media (min-width:701px){
+  .timeline{height:396px}
+  .hourLabel:last-child{transform:translateY(-100%)}
+}
