@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Minus, Trash2, Printer, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown } from 'lucide-react'
 import {
-  START, END, HOUR_HEIGHT, uid, clock, snap, fitActivityTime,
+  START, HOUR_HEIGHT, uid, clock, snap, fitActivityTime,
   addWeekdays, dateForIndex, dayDateLabel, dayDisplayName,
   placement, normalizeStoredData
 } from './logic.js'
