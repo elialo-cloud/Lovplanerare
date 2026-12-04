@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { supabase } from './supabaseClient.js'
 import { Plus, Minus, Trash2, Printer, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown } from 'lucide-react'
 import {
   START, HOUR_HEIGHT, uid, clock, snap, fitActivityTime,
@@ -29,10 +30,60 @@ export default function App(){
 const [data,setData]=useState(initial),[activeId,setActiveId]=useState(data.activeDay||data.days[0]?.id||null),[dayCount,setDayCount]=useState(5),[startDate,setStartDate]=useState(localISO()),[storageError,setStorageError]=useState(false)
 const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useState(false),[selectedId,setSelectedId]=useState(null)
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[showAddActivity,setShowAddActivity]=useState(false)
+const [session,setSession]=useState(null),[authLoading,setAuthLoading]=useState(true),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState('')
+const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
+if(authLoading)return <div className="setupPage"><div className="setupCard"><div className="logoMark">📋</div><h1>Öppnar Lovplaneraren</h1><p className="lead">Ansluter till dina sparade lov...</p></div></div>
+if(!session)return <div className="setupPage"><form className="setupCard authCard" onSubmit={signIn}><div className="logoMark">📋</div><p className="kicker">LOVPLANERAREN</p><h1>Logga in</h1><p className="lead">Logga in för att komma åt era sparade lov från alla enheter.</p><label className="authLabel">E-post<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="namn@exempel.se"/></label><label className="authLabel">Lösenord<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Lösenord"/></label>{authError&&<p className="authError">{authError}</p>}<button className="bigPrimary" type="submit">Logga in <ChevronRight/></button><p className="authFoot">Kontot skapas av administratören i Supabase.</p></form></div>
+useEffect(()=>{
+ let alive=true
+ supabase.auth.getSession().then(({data:result})=>{if(alive){setSession(result.session);setAuthLoading(false)}})
+ const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);setAuthLoading(false)})
+ return ()=>{alive=false;subscription.unsubscribe()}
+},[])
 useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
+useEffect(()=>{
+ if(!session){setPlans([]);setActivePlanId(null);setCloudReady(false);setCloudStatus('Inte inloggad');return}
+ let cancelled=false
+ const load=async()=>{
+  setCloudReady(false);setCloudStatus('Hämtar sparade lov...')
+  const {data:rows,error}=await supabase.from('saved_plans').select('*').order('updated_at',{ascending:false})
+  if(cancelled)return
+  if(error){setCloudStatus('Kunde inte läsa molnet');setAuthError(error.message);return}
+  if(rows?.length){
+   setPlans(rows);const chosen=rows[0];setActivePlanId(chosen.id);setPlanName(chosen.name)
+   const loaded=normalizeStoredData(chosen.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
+  }else{
+   const local=initial();const name=local.holidayTitle?.trim()||'Mitt första lov'
+   const {data:created,error:createError}=await supabase.from('saved_plans').insert({user_id:session.user.id,name,data:local}).select().single()
+   if(cancelled)return
+   if(createError){setCloudStatus('Kunde inte skapa första lovet');setAuthError(createError.message);return}
+   setPlans([created]);setActivePlanId(created.id);setPlanName(created.name);setData(local);setActiveId(local.activeDay||local.days[0]?.id||null)
+  }
+  setCloudReady(true);setCloudStatus('Sparas i molnet')
+ }
+ load()
+ return ()=>{cancelled=true}
+},[session?.user?.id])
+useEffect(()=>{
+ if(!session||!cloudReady||!activePlanId)return
+ setCloudStatus('Sparar...')
+ const timer=setTimeout(async()=>{
+  const payload={name:planName.trim()||'Nytt lov',data:{...data,activeDay:activeId},updated_at:new Date().toISOString()}
+  const {error}=await supabase.from('saved_plans').update(payload).eq('id',activePlanId).eq('user_id',session.user.id)
+  if(error){setCloudStatus('Kunde inte spara');setAuthError(error.message);return}
+  setPlans(current=>current.map(p=>p.id===activePlanId?{...p,...payload}:p))
+  setCloudStatus('Sparas i molnet')
+ },650)
+ return ()=>clearTimeout(timer)
+},[data,activeId,planName,activePlanId,session?.user?.id,cloudReady])
 useEffect(()=>{if(day&&day.id!==activeId)setActiveId(day.id)},[day,activeId])
+const signIn=async e=>{e.preventDefault();setAuthError('');const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)setAuthError(error.message)}
+const signOut=async()=>{await supabase.auth.signOut();setCloudStatus('Utloggad')}
+const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setSelectedId(null)}
+const createPlan=async()=>{if(!session)return;const blank=normalizeStoredData(null,starter);blank.holidayTitle='';const name='Nytt lov';setCloudStatus('Skapar lov...');const {data:created,error}=await supabase.from('saved_plans').insert({user_id:session.user.id,name,data:blank}).select().single();if(error){setAuthError(error.message);setCloudStatus('Kunde inte skapa lovet');return}setPlans(current=>[created,...current]);setActivePlanId(created.id);setPlanName(name);setData(blank);setActiveId(null);setSelectedId(null);setCloudStatus('Sparas i molnet')}
+const deletePlan=async()=>{if(!activePlanId||plans.length<2||!confirm('Ta bort det här sparade lovet?'))return;const {error}=await supabase.from('saved_plans').delete().eq('id',activePlanId).eq('user_id',session.user.id);if(error){setAuthError(error.message);return}const remaining=plans.filter(p=>p.id!==activePlanId);setPlans(remaining);const p=remaining[0];setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)}
 const patchDay=fn=>setData(d=>({...d,days:d.days.map(x=>x.id===day?.id?fn(x):x)}))
 const placed=useMemo(()=>placement(day?.activities||[]),[day?.activities])
 const createDays=()=>{const days=Array.from({length:dayCount},(_,i)=>({...freshDay(i),date:dateForIndex(startDate,i)}));setData(d=>({...d,days}));setActiveId(days[0].id);setSelectedId(null)}
@@ -113,8 +164,8 @@ const saveImage=()=>{
 }
 if(!data.days.length)return <div className="app setupPage"><div className="setupCard"><div className="logoMark">📋</div><p className="kicker">LOVPLANERAREN</p><h1>Nu planerar vi lovet!</h1><p className="lead">När börjar lovplaneringen och hur många dagar ska ni planera?</p><label className="setupDateField"><span>Första dagen</span><input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)}/></label><div className="numberPicker"><button aria-label="Minska antal dagar" onClick={()=>setDayCount(n=>Math.max(1,n-1))}><Minus/></button><strong>{dayCount}</strong><button aria-label="Öka antal dagar" onClick={()=>setDayCount(n=>Math.min(20,n+1))}><Plus/></button></div><p className="helper">📅 Vardagar skapas automatiskt – helger hoppas över. Välj mellan 1 och 20 dagar.</p><button className="bigPrimary" onClick={createDays}>Skapa {dayCount} dagar <ChevronRight/></button></div></div>
 return <div className="app">
-<header className="topbar"><div className="brand"><span>📋</span><b>Lovplaneraren</b></div><div className="topRight">{storageError?<span className="saveError">⚠️ Kunde inte spara lokalt</span>:<span className="saved"><Check size={16}/> Sparas automatiskt</span>}<button className="printButton" onClick={saveImage}><ImageDown size={18}/> Spara som bild</button><button className="printButton printOnly" onClick={()=>window.print()}><Printer size={18}/> Skriv ut</button></div></header>
-<div className="dayTabs"><div className="dayTabsLabel"><CalendarDays size={19}/><b>Välj dag</b></div><div className="dayTabList">{data.days.map((d,i)=><button key={d.id} className={d.id===day.id?'dayTab active':'dayTab'} onClick={()=>{setActiveId(d.id);setSelectedId(null)}}><span>{dayDisplayName(d,i)}</span><small>{d.activities.length?d.activities.length+' aktiviteter':'Planera dag'}</small></button>)}</div><button className="addDayButton" onClick={addDay} disabled={data.days.length>=20}><Plus size={17}/> Lägg till dag</button><button className="resetDays" onClick={()=>{if(confirm('Vill ni börja om och välja antal dagar igen?')){setData(d=>({...d,days:[]}));setActiveId(null)}}}>Ändra antal dagar</button></div>
+<header className="topbar"><div className="brand"><span>📋</span><b>Lovplaneraren</b></div><div className="topRight"><span className="cloudSaveStatus">{cloudStatus}</span><select className="savedPlanSelect" aria-label="Välj sparat lov" value={activePlanId||''} onChange={e=>openPlan(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><input className="planNameInput" aria-label="Namn på sparat lov" value={planName} onChange={e=>setPlanName(e.target.value)} placeholder="Namn på lovet"/><button className="newPlanButton" onClick={createPlan}><Plus size={16}/> Nytt lov</button><button className="printButton" onClick={saveImage}><ImageDown size={18}/> Spara som bild</button><button className="printButton printOnly" onClick={()=>window.print()}><Printer size={18}/> Skriv ut</button><button className="logoutButton" onClick={signOut}>Logga ut</button></div></header>
+<div className="dayTabs"><div className="dayTabsLabel"><CalendarDays size={19}/><b>Välj dag</b></div><div className="dayTabList">{data.days.map((d,i)=><button key={d.id} className={d.id===day.id?'dayTab active':'dayTab'} onClick={()=>{setActiveId(d.id);setSelectedId(null)}}><span>{dayDisplayName(d,i)}</span><small>{d.activities.length?d.activities.length+' aktiviteter':'Planera dag'}</small></button>)}</div><button className="addDayButton" onClick={addDay} disabled={data.days.length>=20}><Plus size={17}/> Lägg till dag</button><button className="resetDays" onClick={deletePlan} disabled={plans.length<2}>Ta bort lov</button><button className="resetDays" onClick={()=>{if(confirm('Vill ni börja om och välja antal dagar igen?')){setData(d=>({...d,days:[]}));setActiveId(null)}}}>Ändra antal dagar</button></div>
 <main className="workspace"><section className="mainColumn"><div className="timelineCard"><div className="timelineHeader"><div><Clock3 size={20}/><b>Dagens tider</b>{day.redDay&&<span className="redDayBadge">🔴 RÖD DAG</span>}</div><div className="timelineHeaderActions"><button className={day.redDay?"redDayToggle active":"redDayToggle"} onClick={()=>patchDay(d=>({...d,redDay:!d.redDay}))}>{day.redDay?"✓ Röd dag markerad":"＋ Markera röd dag"}</button><span>07:00–18:00</span></div></div><section className="settingsStrip"><div className="pageTitle compactPageTitle"><label className="headingField"><span>Lovets namn</span><input className="holidayTitleInput" aria-label="Rubrik för hela lovet" value={data.holidayTitle||""} onChange={e=>setData(d=>({...d,holidayTitle:e.target.value}))} placeholder="T.ex. Jullovet"/></label><label className="headingField"><span>Eget namn</span><input id="dayHeading" className="dayHeadingInput" value={day.label||""} onChange={e=>patchDay(d=>({...d,label:e.target.value}))} placeholder={day.date?dayDateLabel(day.date):"Valfritt"}/></label></div>
 <div className="dayInfoBar"><section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon childrenIcon">🧒</span><div><h2>Hur många barn?</h2><p>Antal anmälda idag</p></div></div><div className="childrenInput"><input aria-label="Antal anmälda barn" type="number" min="0" step="1" inputMode="numeric" value={day.children??""} onChange={e=>patchDay(d=>({...d,children:e.target.value===""?"":Math.max(0,Math.floor(Number(e.target.value)||0))}))}/><span>barn</span></div></section>
 <section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon staffIcon">👩‍🏫</span><div><h2>Personal som jobbar</h2><p>{day.staff.length} personer idag</p></div></div><div className="staffList">{day.staff.map(name=><div className="staffChip" key={name}><UserRound size={16}/><span>{name}</span><button aria-label={'Ta bort '+name} onClick={()=>patchDay(d=>({...d,staff:d.staff.filter(x=>x!==name),activities:d.activities.map(a=>a.staff===name?{...a,staff:''}:a)}))}><X size={15}/></button></div>)}</div><div className="addStaff"><input value={newStaff} onChange={e=>setNewStaff(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addStaff()} placeholder="Skriv personalens namn"/><button onClick={addStaff}><Plus/></button></div></section></div></section><div className="scheduleBody"><div className="timelineScroll"><div className="timeline"><div className="hourLabels">{Array.from({length:12},(_,i)=><div className="hourLabel" key={i} style={{top:i*HOUR_HEIGHT}}>{clock(START+i*60)}</div>)}</div><div className={day.redDay?"trackArea redDayTrack":"trackArea"} onDragOver={e=>{e.preventDefault();setDragging(true);setHoverMinute(getMinute(e))}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHoverMinute(null)}} onDrop={onDrop}>
