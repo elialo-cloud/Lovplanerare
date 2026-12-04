@@ -1227,3 +1227,102 @@
   .settingsStrip .dayInfoBar{grid-template-columns:minmax(85px,.55fr) minmax(0,1.45fr)}
   .settingsStrip .dayInfoCard:last-child{padding-left:9px}
 }
+
+
+/* Finjustering utifrån skärmbilden: mindre höjd och ingen dubbel intern scroll */
+@media (min-width:701px){
+  .app{grid-template-rows:72px auto}
+  .timelineCard{height:auto;align-self:start}
+  .settingsStrip{
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.55fr);
+    gap:16px;
+    padding:10px 14px;
+  }
+  .settingsStrip .pageTitle.compactPageTitle{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-content:center;
+    align-items:center;
+    gap:10px;
+  }
+  .settingsStrip .headingField{gap:4px}
+  .settingsStrip .holidayTitleInput,
+  .settingsStrip .dayHeadingInput{
+    min-height:34px;
+    font-size:12px;
+  }
+  .settingsStrip .dayInfoBar{
+    align-items:center;
+    grid-template-columns:minmax(110px,.55fr) minmax(0,1.45fr);
+  }
+  .settingsStrip .dayInfoCard,
+  .settingsStrip .dayInfoCard:first-child,
+  .settingsStrip .dayInfoCard:last-child{
+    align-items:center;
+    min-height:42px;
+  }
+  .settingsStrip .dayInfoCard:last-child:has(.staffList){
+    flex-wrap:nowrap;
+  }
+  .settingsStrip .dayInfoCard .staffList{
+    flex:0 1 auto;
+    min-width:0;
+    margin:0;
+    gap:4px;
+  }
+  .settingsStrip .dayInfoCard .addStaff{
+    flex:0 1 185px;
+    min-width:110px;
+    max-width:190px;
+    margin:0 0 0 auto;
+  }
+  .settingsStrip .dayInfoCard .addStaff input{min-width:0}
+  .scheduleBody{
+    flex:0 0 auto;
+    align-items:start;
+    padding:12px 13px 14px;
+  }
+  .timelineScroll{
+    min-height:0;
+    max-height:none;
+    height:auto;
+    overflow:visible;
+    padding-right:10px;
+  }
+  .timeline{height:432px;min-width:0}
+  .hourLabel:first-child{transform:translateY(0)}
+  .scheduleLibrary{
+    max-height:none;
+    height:auto;
+    overflow:visible;
+  }
+  .scheduleLibrary .activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dayTabs{
+    align-self:start;
+  }
+  .dayTabs .dayTabList{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    width:100%;
+    min-width:0;
+    overflow:visible;
+  }
+  .dayTabs .dayTab{
+    width:100%;
+    min-width:0;
+    padding:8px 9px;
+    border-radius:9px;
+  }
+  .dayTabs .dayTab.active{padding:7px 8px}
+  .dayTabs .dayTab span{
+    font-size:11px;
+    line-height:1.2;
+    white-space:normal;
+  }
+  .dayTabs .dayTab small{font-size:9px}
+}
+@media (min-width:701px) and (max-width:1050px){
+  .settingsStrip{grid-template-columns:1fr;gap:8px}
+  .settingsStrip .pageTitle.compactPageTitle{grid-template-columns:1fr 1fr}
+  .settingsStrip .dayInfoBar{grid-template-columns:minmax(85px,.55fr) minmax(0,1.45fr)}
+}
