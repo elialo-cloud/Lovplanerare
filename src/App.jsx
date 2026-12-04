@@ -78,9 +78,25 @@ const saveImage=()=>{
    const x=dayX+(a.col/a.total)*dayW+5,y=gridTop+((a.start-START)/60)*row+3,bw=dayW/a.total-10,bh=Math.max(32,(a.duration/60)*row-6);
    ctx.fillStyle=colors[a.color]||'#e8f5e9';ctx.strokeStyle=borders[a.color]||'#69a978';ctx.lineWidth=2;
    ctx.beginPath();ctx.roundRect(x,y,bw,bh,9);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.fillText((a.emoji||'')+' '+a.title,x+8,y+20,Math.max(30,bw-16));
-   ctx.fillStyle='#52665a';ctx.font='700 12px Nunito,Arial';
-   ctx.fillText(clock(a.start)+'–'+clock(a.start+a.duration)+(a.staff?' · '+a.staff:''),x+8,y+Math.min(bh-5,39),Math.max(25,bw-16));
+   // Draw emoji and label separately: canvas measures emoji glyphs inconsistently.
+   const showEmoji=bw>=105;
+   const titleX=x+(showEmoji?31:8);
+   const titleWidth=Math.max(12,bw-(showEmoji?39:16));
+   if(showEmoji){
+    ctx.font='16px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    ctx.textBaseline='alphabetic';
+    ctx.fillText(a.emoji||'⭐',x+8,y+20);
+   }
+   ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.textBaseline='alphabetic';
+   ctx.fillText(a.title,titleX,y+20,titleWidth);
+   if(bh>=44){
+    ctx.fillStyle='#52665a';ctx.font='700 12px Nunito,Arial';
+    ctx.fillText(clock(a.start)+'–'+clock(a.start+a.duration),x+8,y+Math.min(bh-5,39),Math.max(25,bw-16));
+   }
+   if(bh>=62&&a.staff){
+    ctx.fillStyle='#52665a';ctx.font='700 11px Nunito,Arial';
+    ctx.fillText('👤 '+a.staff,x+8,y+54,Math.max(25,bw-16));
+   }
   });
  });
  const link=document.createElement('a');
