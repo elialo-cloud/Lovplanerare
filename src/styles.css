@@ -1586,3 +1586,20 @@
   .timeline{height:396px}
   .hourLabel:last-child{transform:translateY(-100%)}
 }
+
+
+/* Molnsparade lov och inloggning */
+.authCard{text-align:left}
+.authCard .logoMark,.authCard .kicker,.authCard h1,.authCard .lead{text-align:center}
+.authCard .lead{font-size:15px;line-height:1.45;margin:14px 0 22px}
+.authLabel{display:flex;flex-direction:column;gap:7px;margin:14px 0;color:#52675a;font-size:13px;font-weight:900}
+.authLabel input{width:100%;height:48px;border:1px solid #dce7dd;border-radius:11px;padding:10px 13px;font-size:16px;background:#fff;color:#263c2e}
+.authError{padding:10px 12px;border-radius:9px;background:#fff0ed;color:#a33f35;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.authFoot{text-align:center;color:#8a978d;font-size:12px;margin:16px 0 0}
+.cloudSaveStatus{font-size:11px;font-weight:800;color:#4f805a;white-space:nowrap}
+.savedPlanSelect,.planNameInput{height:38px;max-width:155px;min-width:100px;border:1px solid #dce6de;border-radius:9px;padding:6px 9px;background:#fff;color:#405448;font-size:12px;font-weight:800}
+.planNameInput{max-width:135px}
+.newPlanButton,.logoutButton{height:38px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #cfe0d1;border-radius:9px;padding:7px 10px;background:#edf7ee;color:#326d40;font-size:12px;font-weight:900;white-space:nowrap}
+.logoutButton{background:#fff;border-color:#e1e8e2;color:#718078}
+@media(max-width:1050px){.topbar{gap:10px}.topRight{gap:7px}.cloudSaveStatus{display:none}.planNameInput{max-width:105px}.savedPlanSelect{max-width:120px}}
+@media(max-width:700px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:10px 14px}.topRight{width:100%;flex-wrap:wrap}.savedPlanSelect{flex:1;max-width:none}.planNameInput{flex:1;max-width:none}.cloudSaveStatus{display:block}.newPlanButton,.logoutButton{font-size:11px}.authCard{padding:30px 22px}}
