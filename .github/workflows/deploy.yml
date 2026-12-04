@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Security audit
+        run: npm audit --audit-level=moderate
       - name: Test
         run: npm test
       - name: Build
