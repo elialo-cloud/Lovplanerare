@@ -30,7 +30,7 @@ test('invalid dates are rejected rather than silently shifted', () => {
 
 test('activity start and duration are kept inside 07:00–18:00', () => {
   assert.deepEqual(fitActivityTime(17 * 60 + 45, 60), { start: 17 * 60, duration: 60 })
-  assert.deepEqual(fitActivityTime(7 * 60, 0), { start: START, duration: 15 })
+  assert.deepEqual(fitActivityTime(7 * 60, 0), { start: START, duration: 60 })
   assert.deepEqual(fitActivityTime(7 * 60, 9999), { start: START, duration: END - START })
 })
 
