@@ -82,17 +82,25 @@ const saveImage=()=>{
    const showEmoji=bw>=105;
    const titleX=x+(showEmoji?31:8);
    const titleWidth=Math.max(12,bw-(showEmoji?39:16));
+   const isCompact=bh<44;
+   const titleY=y+(isCompact?16:20);
    if(showEmoji){
     ctx.font='16px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
     ctx.textBaseline='alphabetic';
-    ctx.fillText(a.emoji||'⭐',x+8,y+20);
+    ctx.fillText(a.emoji||'⭐',x+8,titleY);
    }
    ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.textBaseline='alphabetic';
-   ctx.fillText(a.title,titleX,y+20,titleWidth);
-   if(bh>=44){
-    ctx.fillStyle='#52665a';ctx.font='700 12px Nunito,Arial';
-    ctx.fillText(clock(a.start)+'–'+clock(a.start+a.duration),x+8,y+Math.min(bh-5,39),Math.max(25,bw-16));
-   }
+   ctx.fillText(a.title,titleX,titleY,titleWidth);
+
+   // Always show the duration, including for short 15/30/45-minute blocks.
+   ctx.fillStyle='#52665a';
+   ctx.font=isCompact?'800 9px Nunito,Arial':'700 12px Nunito,Arial';
+   const timingLabel=isCompact
+    ? a.duration+' min'
+    : clock(a.start)+'–'+clock(a.start+a.duration)+' · '+a.duration+' min';
+   const timingY=isCompact?y+28:y+Math.min(bh-5,39);
+   ctx.fillText(timingLabel,x+8,timingY,Math.max(25,bw-16));
+
    if(bh>=62&&a.staff){
     ctx.fillStyle='#52665a';ctx.font='700 11px Nunito,Arial';
     ctx.fillText('👤 '+a.staff,x+8,y+54,Math.max(25,bw-16));
