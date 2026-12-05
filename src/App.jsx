@@ -283,7 +283,8 @@ const previewHoliday=()=>{
   ctx.fillStyle=d.redDay?'#fff0f0':'#fff';ctx.fillRect(x,100,dayW-5,top-100);
   if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x,100,dayW-5,top-100);}
   ctx.fillStyle='#263c2e';ctx.font='900 22px Nunito,Arial';ctx.fillText((index+1)+'. '+dayDisplayName(d,index),x+12,130,dayW-25);
-  ctx.fillStyle='#647568';ctx.font='800 13px Nunito,Arial';ctx.fillText('v. '+(dayWeekNumber(d.date)??'–')+' · '+dayDateLabel(d.date),x+12,151,dayW-25);\n  ctx.font='700 13px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,170,dayW-25);
+  ctx.fillStyle='#647568';ctx.font='800 13px Nunito,Arial';ctx.fillText('v. '+(dayWeekNumber(d.date)??'–')+' · '+dayDateLabel(d.date),x+12,151,dayW-25);
+  ctx.font='700 13px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,170,dayW-25);
   ctx.fillText('Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),x+12,189,dayW-25);
   if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){const holiday=getSwedishCalendarInfo(d.date).holidayName||'RÖD DAG';ctx.fillStyle='#a52e2e';ctx.font='900 14px Nunito,Arial';ctx.fillText(holiday.toLocaleUpperCase('sv-SE'),x+12,207);}
  });
