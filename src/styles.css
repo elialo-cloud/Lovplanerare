@@ -1847,7 +1847,7 @@
 .timeBlock .blockStaff svg{flex:none;margin-top:1px}
 .timeBlock .blockGrip{display:none}
 @container (max-height:38px){
- .blockEmoji{display:none}
+ .blockEmoji{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;font-size:20px;line-height:1}
  .blockText{align-self:center}
  .blockText b{-webkit-line-clamp:2;font-size:clamp(8px,4.5cqi,12px)}
  .blockText small{display:none}
