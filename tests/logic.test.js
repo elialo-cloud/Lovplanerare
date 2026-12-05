@@ -6,6 +6,8 @@ import {
   clock,
   dateForIndex,
   addWeekdays,
+  dayWeekNumber,
+  getSwedishCalendarInfo,
   fitActivityTime,
   normalizeDays,
   placement
@@ -59,4 +61,23 @@ test('stored days are normalized so malformed older data does not break the sche
   assert.deepEqual(days[0].staff, ['Johan'])
   assert.equal(days[0].activities[0].title, 'Sen aktivitet')
   assert.equal(days[0].activities[0].start + days[0].activities[0].duration, END)
+})
+
+test('ISO week numbers follow the Swedish Monday-first calendar across year boundaries', () => {
+  assert.equal(dayWeekNumber('2026-12-28'), 53)
+  assert.equal(dayWeekNumber('2027-01-01'), 53)
+  assert.equal(dayWeekNumber('2027-01-04'), 1)
+  assert.equal(dayWeekNumber('2027-01-11'), 2)
+  assert.equal(dayWeekNumber('invalid'), null)
+})
+
+test('Swedish public holidays and important eves are identified automatically', () => {
+  assert.deepEqual(getSwedishCalendarInfo('2026-01-01'), {
+    holidayName: 'Nyårsdagen', isRedDay: true, note: ''
+  })
+  assert.equal(getSwedishCalendarInfo('2026-04-03').holidayName, 'Långfredagen')
+  assert.equal(getSwedishCalendarInfo('2026-06-19').note, 'Midsommarafton')
+  assert.equal(getSwedishCalendarInfo('2026-06-20').holidayName, 'Midsommardagen')
+  assert.equal(getSwedishCalendarInfo('2026-10-31').holidayName, 'Alla helgons dag')
+  assert.equal(getSwedishCalendarInfo('2026-12-25').holidayName, 'Juldagen')
 })
