@@ -33,6 +33,8 @@ const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(
 const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=useState(false),[copyTargetId,setCopyTargetId]=useState('')
 const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
 const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false)
+const activePlanIdRef=useRef(activePlanId),dataRef=useRef(data),activeIdRef=useRef(activeId),planNameRef=useRef(planName)
+activePlanIdRef.current=activePlanId;dataRef.current=data;activeIdRef.current=activeId;planNameRef.current=planName
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
 useEffect(()=>{
@@ -68,11 +70,11 @@ useEffect(()=>{
    }
    if(payload.eventType==='UPDATE'&&row?.id){
     setPlans(current=>current.map(p=>p.id===row.id?row:p))
-    if(row.id!==activePlanId)return
-    // Ignore this client's own database event; the save response updates versionRef.
+    if(row.id!==activePlanIdRef.current)return
     if(savingRef.current||row.updated_at===versionRef.current)return
-    const localData={...data,activeDay:activeId}
-    const sameAsLocal=row.name===(planName.trim()||'Nytt lov')&&JSON.stringify(row.data)===JSON.stringify(localData)
+    const localData={...dataRef.current,activeDay:activeIdRef.current}
+    const currentName=planNameRef.current.trim()||'Nytt lov'
+    const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
     if(sameAsLocal){versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
     if(dirtyRef.current){
      setCloudStatus('En annan person har ändrat samma lov. Dina lokala ändringar är kvar men sparas inte förrän konflikten är löst.')
@@ -90,7 +92,7 @@ useEffect(()=>{
     const removedId=payload.old.id
     setPlans(current=>{
      const remaining=current.filter(p=>p.id!==removedId)
-     if(removedId===activePlanId&&remaining.length){
+     if(removedId===activePlanIdRef.current&&remaining.length){
       const next=remaining[0];versionRef.current=next.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true
       const loaded=normalizeStoredData(next.data,starter)
       setActivePlanId(next.id);setPlanName(next.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
@@ -100,10 +102,14 @@ useEffect(()=>{
    }
   })
   .subscribe(status=>{
-   if(status==='SUBSCRIBED')setCloudStatus('Live – sparas i molnet')
+   if(status==='SUBSCRIBED'){setCloudStatus('Live – sparas i molnet');setCloudError('')}
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+    setCloudStatus('Live-anslutning misslyckades')
+    setCloudError('Realtime: '+status+'. Kontrollera Supabase-anslutningen.')
+   }
   })
  return ()=>{supabase.removeChannel(channel)}
-},[cloudReady,activePlanId,data,activeId,planName])
+},[cloudReady])
 useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
 useEffect(()=>{
  if(!cloudReady||!activePlanId)return
