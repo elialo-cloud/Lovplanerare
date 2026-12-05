@@ -2115,3 +2115,163 @@
     z-index:1100;
   }
 }
+
+
+/* Slutlig dagväljare – fasta, kompakta dagkort som radbryts nedåt. */
+.dayTabs,
+.dayTabs * { box-sizing:border-box; }
+.dayTabs {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  gap:12px!important;
+  padding:14px clamp(12px,3vw,40px)!important;
+}
+.dayTabsTop {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:8px!important;
+}
+.dayTabsLabel {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  width:100%!important;
+  min-height:28px!important;
+  white-space:normal!important;
+}
+.dayTabs .dayTabList {
+  display:flex!important;
+  flex-flow:row wrap!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+}
+.dayTabs .dayTabList > .dayTabItem {
+  display:flex!important;
+  flex:0 1 220px!important;
+  width:220px!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:60px!important;
+  height:auto!important;
+  overflow:hidden!important;
+  gap:4px!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .dayTab,
+.dayTabs .dayTabList > .dayTabItem > .dayTab.active {
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  width:0!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:60px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  overflow:hidden!important;
+  white-space:normal!important;
+  text-align:left!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .dayTab > span,
+.dayTabs .dayTabList > .dayTabItem > .dayTab > small {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  overflow:hidden!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .dayTab > span {font-size:13px!important;line-height:1.2!important}
+.dayTabs .dayTabList > .dayTabItem > .dayTab > small {font-size:10px!important;line-height:1.25!important}
+.dayTabs .dayTabList > .dayTabItem > .editDayTabButton {
+  display:flex!important;
+  flex:0 0 32px!important;
+  width:32px!important;
+  min-width:32px!important;
+  max-width:32px!important;
+  min-height:60px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:stretch!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.dayTabsActions {
+  display:flex!important;
+  flex-flow:row wrap!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  padding-top:10px!important;
+  overflow:visible!important;
+}
+.dayTabsActions > .addDayButton,
+.dayTabsActions > .resetDays,
+.dayTabsActions > .copyDayControl {
+  display:flex!important;
+  flex:0 1 190px!important;
+  width:190px!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.dayTabsActions > .copyDayControl {padding:0!important}
+.dayTabsActions > .copyDayControl > .copyDayButton {
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  white-space:normal!important;
+}
+@media(max-width:600px) {
+  .dayTabs {padding:12px!important}
+  .dayTabs .dayTabList > .dayTabItem {flex-basis:calc(50% - 4px)!important;width:calc(50% - 4px)!important;min-height:58px!important}
+  .dayTabs .dayTabList > .dayTabItem > .dayTab,
+  .dayTabs .dayTabList > .dayTabItem > .dayTab.active,
+  .dayTabs .dayTabList > .dayTabItem > .editDayTabButton {min-height:58px!important}
+  .dayTabsActions > .addDayButton,
+  .dayTabsActions > .resetDays,
+  .dayTabsActions > .copyDayControl {flex-basis:calc(50% - 4px)!important;width:calc(50% - 4px)!important;min-height:42px!important;font-size:11px!important}
+}
+@media(max-width:350px) {
+  .dayTabs .dayTabList > .dayTabItem {flex-basis:100%!important;width:100%!important}
+  .dayTabsActions > .addDayButton,
+  .dayTabsActions > .resetDays,
+  .dayTabsActions > .copyDayControl {flex-basis:100%!important;width:100%!important}
+}
