@@ -9,9 +9,9 @@ import {
 
 const emojiGroups=[
  {name:'Skapa & pyssla',keywords:'måla rita pyssel hantverk',items:'🎨 🖍️ 🖌️ ✏️ 🖊️ 📝 📐 📏 ✂️ 🧵 🪡 🧶 🧩 🪄 🖼️ 🏺 🧸 🎭 🎬 🎪'},
- {name:'Sport & rörelse',keywords:'sport idrott träning lek boll',items:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🏓 🏸 🥅 🥊 🥋 🛹 🛼 ⛸️ 🎿 🏂 🏋️ 🤸 🤾 🏃 🚴 🧘 🪁'},
+ {name:'Sport & rörelse',keywords:'sport idrott träning lek boll fotboll basket tennis simning hockey',items:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🏓 🏸 🥅 🥊 🥋 🛹 🛼 ⛸️ 🎿 🏂 🏋️ 🤸 🤾 🏃 🚴 🧘 🪁'},
  {name:'Utomhus & natur',keywords:'ute skog natur väder',items:'🌳 🌲 🌴 🌵 🌿 ☘️ 🍀 🌱 🌷 🌻 🌼 🌸 🌺 🪻 🍄 🌞 🌤️ ⛅ 🌈 ☁️ ❄️ ⛄ 🌊 🏕️ 🏖️ 🏞️ 🏔️ 🪨 🌍'},
- {name:'Djur',keywords:'djur husdjur bondgård',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🦋 🐝 🐞 🐢 🐍 🦖 🦕 🐬 🐳 🦈 🐙 🦀 🐌 🐛 🐾'},
+ {name:'Djur',keywords:'djur husdjur bondgård hund katt fågel häst',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🦋 🐝 🐞 🐢 🐍 🦖 🦕 🐬 🐳 🦈 🐙 🦀 🐌 🐛 🐾'},
  {name:'Mat & fika',keywords:'mat lunch mellis fika frukt',items:'🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥝 🍅 🥑 🥕 🌽 🥒 🥦 🥨 🥐 🍞 🧀 🥚 🍳 🥞 🧇 🥪 🌮 🍕 🍝 🍿 🍪 🍩 🧁 🎂 🍰 🍫 🍬 🍭 🥤 🧃 ☕'},
  {name:'Musik & scen',keywords:'musik dans sång teater',items:'🎵 🎶 🎤 🎧 🎼 🎹 🥁 🪇 🎷 🎺 🪗 🎸 🪕 🎻 💃 🕺 🩰 🎭 🎬 🎟️'},
  {name:'Spel & lek',keywords:'spel brädspel kort leksak',items:'🎲 🃏 🎴 ♟️ 🧩 🪀 🪁 🧸 🪅 🎯 🎳 🪃 🏹 🧱 🪜 🪆 🪄 🎮 🕹️'},
@@ -93,6 +93,7 @@ useEffect(()=>{
 },[])
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
+const visibleEmojiGroups=emojiGroups.filter(group=>{const query=emojiSearch.trim().toLocaleLowerCase('sv-SE');return !query||group.name.toLocaleLowerCase('sv-SE').includes(query)||group.keywords.toLocaleLowerCase('sv-SE').includes(query)||group.items.includes(query)})
 useEffect(()=>{
  let cancelled=false
  const load=async()=>{
@@ -370,7 +371,7 @@ return <div className="app">
 <div className="editHeading"><h2>Ändra aktivitet</h2><button aria-label="Stäng" onClick={()=>setSelectedId(null)}><X/></button></div>
 <div className="activityModalBody">
  <div className="selectedName"><span>{selected.emoji}</span><b>{selected.title}</b></div>
- <div className="emojiPickerField"><label htmlFor="activity-emoji-search">Sök bland emojis</label><input id="activity-emoji-search" type="search" value={emojiSearch} onChange={e=>setEmojiSearch(e.target.value)} placeholder="Sök t.ex. fotboll, hund, måla eller jul..."/><div className="emojiPickerResults">{emojiGroups.map(group=>{const query=emojiSearch.trim().toLocaleLowerCase('sv-SE');const items=group.items.split(' ').filter(Boolean);const matches=!query||group.name.toLocaleLowerCase('sv-SE').includes(query)||group.keywords.toLocaleLowerCase('sv-SE').includes(query)||items.some(emoji=>emoji.includes(query));return matches?<div className="emojiGroup" key={group.name}><b>{group.name}</b><div className="emojiPickerGrid">{items.map(emoji=><button type="button" key={emoji} className={selected.emoji===emoji?'emojiChoice active':'emojiChoice'} aria-label={'Välj '+emoji} aria-pressed={selected.emoji===emoji} onClick={()=>updateSelected({emoji})}>{emoji}</button>)}</div></div>:null})}</div></div>
+ <div className="emojiPickerField"><label htmlFor="activity-emoji-search">Sök bland emojis</label><input id="activity-emoji-search" type="search" value={emojiSearch} onChange={e=>setEmojiSearch(e.target.value)} placeholder="Sök t.ex. fotboll, hund, måla eller jul..."/><div className="emojiPickerResults">{visibleEmojiGroups.length?visibleEmojiGroups.map(group=><div className="emojiGroup" key={group.name}><b>{group.name}</b><div className="emojiPickerGrid">{group.items.split(' ').filter(Boolean).map(emoji=><button type="button" key={emoji} className={selected.emoji===emoji?'emojiChoice active':'emojiChoice'} aria-label={'Välj '+emoji} aria-pressed={selected.emoji===emoji} onClick={()=>updateSelected({emoji})}>{emoji}</button>)}</div></div>):<p className="emojiNoResults">Inga emojis hittades. Prova ett annat ord.</p>}</div></div>
  <label>Starttid<input type="time" step="900" value={clock(selected.start)} onChange={e=>{if(!e.target.value)return;const[h,m]=e.target.value.split(':').map(Number);if(Number.isFinite(h)&&Number.isFinite(m))updateSelected({start:snap(h*60+m)})}}/></label>
  <label>Hur länge?<select value={selected.duration} onChange={e=>updateSelected({duration:Number(e.target.value)})}>{[15,30,45,60,90,120,150,180,240].map(n=><option key={n} value={n}>{n<60?n+' minuter':n/60+' timme'+(n>60?'r':'')}</option>)}</select></label>
  <div className="assignedStaffField"><span>Ansvarig personal</span><p>Välj en eller flera personer</p><div className="assignedStaffOptions">{[...new Set(day.staff||[])].map(name=><label key={name} className="assignedStaffOption"><input type="checkbox" checked={assignedStaff(selected.staff).includes(name)} onChange={e=>{const current=assignedStaff(selected.staff);updateSelected({staff:e.target.checked?[...current,name]:current.filter(person=>person!==name)})}}/><span>{name}</span></label>)}</div>{!(day.staff||[]).length&&<small>Lägg först till personal under Personal för den här dagen.</small>}</div>
