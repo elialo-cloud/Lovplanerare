@@ -115,7 +115,7 @@ useEffect(()=>{
     if(savingRef.current||row.updated_at===versionRef.current)return
     const localData=sharedPlanData(dataRef.current)
     const currentName=planNameRef.current.trim()||'Nytt lov'
-    const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
+    const sameAsLocal=row.name===currentName&&JSON.stringify(sharedPlanData(row.data))===JSON.stringify(localData)
     if(sameAsLocal){baselineRef.current=sharedPlanData(row.data);versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
     if(dirtyRef.current){
      const remoteData=sharedPlanData(row.data)
@@ -141,9 +141,9 @@ useEffect(()=>{
      const remaining=current.filter(p=>p.id!==removedId)
      if(removedId===activePlanIdRef.current&&remaining.length){
       const next=remaining[0];versionRef.current=next.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true
-      const loaded=normalizeStoredData(next.data,starter)
+      const loaded=sharedPlanData(next.data)
       baselineRef.current=loaded
-      setActivePlanId(next.id);setPlanName(next.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
+      setActivePlanId(next.id);setPlanName(next.name);setData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
      }
      return remaining
     })
@@ -172,9 +172,9 @@ useEffect(()=>{
    setPlans(current=>current.map(p=>p.id===row.id?{...p,...row}:p))
    if(row.updated_at===versionRef.current)return
    if(row.id!==activePlanIdRef.current)return
-   const localData={...dataRef.current,activeDay:activeIdRef.current}
+   const localData=sharedPlanData(dataRef.current)
    const currentName=planNameRef.current.trim()||'Nytt lov'
-   const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
+   const sameAsLocal=row.name===currentName&&JSON.stringify(sharedPlanData(row.data))===JSON.stringify(localData)
    if(sameAsLocal){
     baselineRef.current=normalizeStoredData(row.data,starter)
     versionRef.current=row.updated_at||null
