@@ -1940,55 +1940,187 @@
 .redDayToggle:disabled{opacity:.9;cursor:default}
 
 
-/* Robust layout: day cards and controls always stay inside their own grid cells. */
-.dayTabs{display:block!important;width:100%;min-width:0;max-width:100%;overflow:visible}
-.dayTabsTop{display:block!important;width:100%;min-width:0;max-width:100%}
-.dayTabsLabel{display:flex;width:100%;min-width:0;margin:0 0 10px;white-space:normal}
+/* Dagväljaren: en horisontell remsa med fasta kort. Kort kan aldrig trycka ihop eller överlappa varandra. */
+.dayTabs{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:14px clamp(12px,3vw,40px)!important;
+  overflow:hidden;
+}
+.dayTabsTop{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%;
+  min-width:0;
+}
+.dayTabsLabel{
+  display:flex!important;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  min-height:28px;
+  margin:0!important;
+  white-space:normal!important;
+}
 .dayTabsLabel b{flex:none}
-.dayTabsLabel span{margin-left:auto;white-space:nowrap}
-.dayTabs .dayTabList{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row;align-items:stretch;justify-items:stretch;gap:8px;width:100%;min-width:0;max-width:100%;flex:none;overflow:visible;padding:0}
-.dayTabs .dayTabList>.dayTabItem{display:flex;position:relative;align-items:stretch;gap:4px;width:100%;min-width:0;max-width:100%;flex:none;overflow:hidden}
+.dayTabsLabel span{margin-left:auto!important;white-space:nowrap}
+.dayTabs .dayTabList{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:8px!important;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  flex:none!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:2px 2px 10px!important;
+  scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch;
+}
+.dayTabs .dayTabList>.dayTabItem{
+  display:flex!important;
+  flex:0 0 190px!important;
+  align-items:stretch;
+  gap:5px;
+  width:190px!important;
+  min-width:190px!important;
+  max-width:190px!important;
+  overflow:visible!important;
+  scroll-snap-align:start;
+}
 .dayTabs .dayTabList>.dayTabItem>.dayTab,
-.dayTabs .dayTabList>.dayTabItem>.dayTab.active{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;align-items:flex-start;width:0;min-width:0;max-width:100%;height:auto;min-height:58px;margin:0;padding:8px 9px;overflow:hidden;white-space:normal}
-.dayTabs .dayTabList>.dayTabItem>.dayTab.active{padding:7px 8px}
-.dayTabs .dayTabList>.dayTabItem>.dayTab>span{display:-webkit-box;width:100%;min-width:0;max-width:100%;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.15}
-.dayTabs .dayTabList>.dayTabItem>.dayTab>small{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-.dayTabs .dayTabList>.dayTabItem>.editDayTabButton{display:flex;flex:0 0 32px;width:32px;min-width:32px;max-width:32px;height:auto;min-height:58px;margin:0;padding:0;align-items:center;justify-content:center}
-.dayTabsActions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch;gap:8px;width:100%;min-width:0;max-width:100%;margin-top:12px;padding-top:12px}
+.dayTabs .dayTabList>.dayTabItem>.dayTab.active{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:66px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:9px 10px!important;
+  overflow:hidden;
+  text-align:left;
+  white-space:normal!important;
+}
+.dayTabs .dayTabList>.dayTabItem>.dayTab>span{
+  display:block;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  font-size:13px;
+  line-height:1.2;
+}
+.dayTabs .dayTabList>.dayTabItem>.dayTab>small{
+  display:block;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  font-size:10px;
+  line-height:1.25;
+}
+.dayTabs .dayTabList>.dayTabItem>.editDayTabButton{
+  display:flex!important;
+  flex:0 0 34px!important;
+  align-self:stretch;
+  align-items:center;
+  justify-content:center;
+  width:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  min-height:66px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+.dayTabsActions{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch;
+  gap:8px!important;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:0!important;
+  padding-top:12px!important;
+}
 .dayTabsActions>.addDayButton,
 .dayTabsActions>.resetDays,
-.dayTabsActions>.copyDayControl{display:flex;position:relative;align-items:center;justify-content:center;width:100%;min-width:0;max-width:100%;min-height:42px;margin:0;padding:7px 8px;white-space:normal;overflow-wrap:anywhere;text-align:center}
-.dayTabsActions>.copyDayControl{padding:0}
-.dayTabsActions>.copyDayControl>.copyDayButton{width:100%;min-width:0;min-height:42px;padding:7px 8px;white-space:normal;overflow-wrap:anywhere}
-.topbar{height:auto;min-height:72px;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
-.topbar .topRight{display:flex;flex:1 1 650px;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
-.topRight .savedPlanSelect,.topRight .planNameInput{flex:1 1 135px;width:auto;min-width:0;max-width:210px}
-.topRight .newPlanButton,.topRight .printButton{flex:0 1 auto;min-width:0;white-space:normal}
-@media(max-width:900px){
- .dayTabs .dayTabList{grid-template-columns:repeat(3,minmax(0,1fr))!important}
- .dayTabsActions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
- .topbar{align-items:flex-start}
- .topbar .topRight{flex:1 1 100%;justify-content:flex-start}
+.dayTabsActions>.copyDayControl{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%;
+  min-height:44px;
+  margin:0!important;
+  padding:8px!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  text-align:center;
+  font-size:12px;
+}
+.dayTabsActions>.copyDayControl{position:relative;padding:0!important}
+.dayTabsActions>.copyDayControl>.copyDayButton{
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:8px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.dayTabsActions .copyDayMenu{left:0;right:auto}
+@media(max-width:1000px){
+  .dayTabsActions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media(max-width:600px){
- .dayTabs{padding:12px!important}
- .dayTabs .dayTabList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
- .dayTabs .dayTabList>.dayTabItem>.dayTab,
- .dayTabs .dayTabList>.dayTabItem>.dayTab.active{min-height:62px;padding:7px}
- .dayTabs .dayTabList>.dayTabItem>.dayTab.active{padding:6px}
- .dayTabs .dayTabList>.dayTabItem>.editDayTabButton{flex-basis:30px;width:30px;min-width:30px;max-width:30px;min-height:62px}
- .dayTabsActions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
- .dayTabsActions>.addDayButton,.dayTabsActions>.resetDays,.dayTabsActions>.copyDayControl{min-height:44px;font-size:11px}
- .dayTabsActions>.copyDayControl>.copyDayButton{min-height:44px;font-size:11px}
- .topbar{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
- .topbar .brand{align-self:flex-start}
- .topbar .topRight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;flex:none}
- .topRight .cloudSaveStatus,.topRight .cloudErrorText{grid-column:1/-1}
- .topRight .savedPlanSelect,.topRight .planNameInput{width:100%;max-width:none;min-width:0;height:40px}
- .topRight .newPlanButton,.topRight .printButton{display:flex;justify-content:center;align-items:center;width:100%;min-width:0;min-height:40px;padding:7px 8px;font-size:12px;white-space:normal}
- .topRight .printButton svg{flex:none}
+  .dayTabs{padding:12px!important}
+  .dayTabs .dayTabList>.dayTabItem{
+    flex-basis: min(78vw,190px)!important;
+    width:min(78vw,190px)!important;
+    min-width:min(78vw,190px)!important;
+    max-width:min(78vw,190px)!important;
+  }
+  .dayTabsActions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  .dayTabsActions>.addDayButton,
+  .dayTabsActions>.resetDays,
+  .dayTabsActions>.copyDayControl{min-height:44px;font-size:11px}
+  .dayTabsActions .copyDayMenu{
+    position:fixed;
+    top:50%;
+    left:50%;
+    right:auto;
+    transform:translate(-50%,-50%);
+    width:calc(100vw - 28px);
+    max-width:340px;
+    z-index:1100;
+  }
 }
 @media(max-width:360px){
- .dayTabs .dayTabList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .dayTabsActions{grid-template-columns:1fr!important}
+  .dayTabs .dayTabList>.dayTabItem{
+    flex-basis:calc(100vw - 64px)!important;
+    width:calc(100vw - 64px)!important;
+    min-width:calc(100vw - 64px)!important;
+    max-width:calc(100vw - 64px)!important;
+  }
 }
