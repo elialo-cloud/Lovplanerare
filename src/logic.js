@@ -169,9 +169,18 @@ export const normalizeDays = days => (Array.isArray(days) ? days : []).map((day,
 
 export const normalizeStoredData = (stored, defaultLibrary) => {
   const source = stored && typeof stored === 'object' ? stored : {}
+  const days = normalizeDays(source.days)
+  const roster = new Set(days.flatMap(day => day.staff))
+  const syncedDays = days.map(day => ({
+    ...day,
+    activities: day.activities.map(activity => ({
+      ...activity,
+      staff: activity.staff.filter(name => roster.has(name))
+    }))
+  }))
   return {
     ...source,
-    days: normalizeDays(source.days),
+    days: syncedDays,
     library: normalizeLibrary(source.library, defaultLibrary),
     activeDay: typeof source.activeDay === 'string' ? source.activeDay : null
   }
