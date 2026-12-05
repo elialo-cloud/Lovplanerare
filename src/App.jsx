@@ -17,6 +17,37 @@ const starter=[
   {id:'a7',title:'Högläsning',emoji:'📚',color:'blue',duration:30},
   {id:'a8',title:'Fri lek',emoji:'🧸',color:'green',duration:60}
 ]
+
+const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const mergeConcurrent=(base,local,remote)=>{
+ if(sameValue(local,base))return remote
+ if(sameValue(remote,base))return local
+ if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(remote)){
+  if([...base,...local,...remote].every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id)){
+   const bm=new Map(base.map(x=>[x.id,x])),lm=new Map(local.map(x=>[x.id,x])),rm=new Map(remote.map(x=>[x.id,x]))
+   const order=[...remote.map(x=>x.id),...local.map(x=>x.id).filter(id=>!rm.has(id))]
+   return [...new Set(order)].flatMap(id=>{
+    const b=bm.get(id),l=lm.get(id),r=rm.get(id)
+    if(!b)return l&&r?[mergeConcurrent({},l,r)]:l?[l]:r?[r]:[]
+    if(!l)return sameValue(r,b)?[]:[r]
+    if(!r)return sameValue(l,b)?[]:[l]
+    return [mergeConcurrent(b,l,r)]
+   })
+  }
+  return remote
+ }
+ if(base&&local&&remote&&typeof base==='object'&&typeof local==='object'&&typeof remote==='object'&&!Array.isArray(base)&&!Array.isArray(local)&&!Array.isArray(remote)){
+  const out={}
+  for(const key of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)])){
+   const b=base[key],l=local[key],r=remote[key]
+   if(!(key in local)){if(!(key in base)||!sameValue(r,b))out[key]=r;continue}
+   if(!(key in remote)){if(!(key in base)||!sameValue(l,b))out[key]=l;continue}
+   out[key]=mergeConcurrent(b,l,r)
+  }
+  return out
+ }
+ return remote
+}
 const freshDay=()=>({id:uid(),label:'',date:'',children:0,staff:[],activities:[]})
 const localISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 const initial=()=>{
@@ -35,10 +66,10 @@ const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null
 const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false)
 const activePlanIdRef=useRef(activePlanId),dataRef=useRef(data),activeIdRef=useRef(activeId),planNameRef=useRef(planName)
 activePlanIdRef.current=activePlanId;dataRef.current=data;activeIdRef.current=activeId;planNameRef.current=planName
-const touchDragRef=useRef(null),suppressClickRef=useRef(false),trackAreaRef=useRef(null)
+const touchDragRef=useRef(null),suppressClickRef=useRef(false),trackAreaRef=useRef(null),baselineRef=useRef(null)
 useEffect(()=>{
- const move=e=>{const drag=touchDragRef.current;if(!drag)return;const el=trackAreaRef.current;if(!el)return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){setHoverMinute(null);return}setHoverMinute(snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60))}
- const up=e=>{const drag=touchDragRef.current;if(!drag)return;const el=trackAreaRef.current;const r=el?.getBoundingClientRect();if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const minute=snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60);if(drag.type==='library'){const item=dataRef.current.library.find(x=>x.id===drag.id);if(item){const times=fitActivityTime(minute,item.duration||60);const a={id:uid(),title:item.title,emoji:item.emoji||'⭐',color:item.color||'green',...times,staff:''};setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:[...x.activities,a]}:x)}));setSelectedId(a.id)}}else if(drag.type==='move'){setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:x.activities.map(a=>a.id===drag.id?{...a,...fitActivityTime(minute,a.duration)}:a)}:x)}))}}touchDragRef.current=null;suppressClickRef.current=true;setDragging(false);setHoverMinute(null)}
+ const move=e=>{const drag=touchDragRef.current;if(!drag)return;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)drag.moved=true;const el=trackAreaRef.current;if(!el)return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){setHoverMinute(null);return}setHoverMinute(snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60))}
+ const up=e=>{const drag=touchDragRef.current;if(!drag)return;const el=trackAreaRef.current;const r=el?.getBoundingClientRect();let didDrop=false;if(drag.moved&&r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){didDrop=true;const minute=snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60);if(drag.type==='library'){const item=dataRef.current.library.find(x=>x.id===drag.id);if(item){const times=fitActivityTime(minute,item.duration||60);const a={id:uid(),title:item.title,emoji:item.emoji||'⭐',color:item.color||'green',...times,staff:''};setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:[...x.activities,a]}:x)}));setSelectedId(a.id)}}else if(drag.type==='move'){setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:x.activities.map(a=>a.id===drag.id?{...a,...fitActivityTime(minute,a.duration)}:a)}:x)}))}}touchDragRef.current=null;if(didDrop){suppressClickRef.current=true;window.setTimeout(()=>{suppressClickRef.current=false},350)}setDragging(false);setHoverMinute(null)}
  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)
  return ()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)}
 },[])
@@ -53,13 +84,13 @@ useEffect(()=>{
   if(error){setCloudStatus('Molnsparning kunde inte ansluta');setCloudError(error.message);return}
   if(rows?.length){
    setPlans(rows);const chosen=rows[0];versionRef.current=chosen.updated_at||null;dirtyRef.current=false;setActivePlanId(chosen.id);setPlanName(chosen.name)
-   const loaded=normalizeStoredData(chosen.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
+   const loaded=normalizeStoredData(chosen.data,starter);baselineRef.current=loaded;setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
   }else{
-   const local=initial();const name=local.holidayTitle?.trim()||'Mitt första lov'
+   const local=initial();baselineRef.current=local;const name=local.holidayTitle?.trim()||'Mitt första lov'
    const {data:created,error:createError}=await supabase.from('saved_plans').insert({name,data:local}).select().single()
    if(cancelled)return
    if(createError){setCloudStatus('Kunde inte skapa första lovet');setCloudError(createError.message);return}
-   setPlans([created]);versionRef.current=created.updated_at||null;dirtyRef.current=false;setActivePlanId(created.id);setPlanName(created.name);setData(local);setActiveId(local.activeDay||local.days[0]?.id||null)
+   setPlans([created]);baselineRef.current=local;versionRef.current=created.updated_at||null;dirtyRef.current=false;setActivePlanId(created.id);setPlanName(created.name);setData(local);setActiveId(local.activeDay||local.days[0]?.id||null)
   }
   setCloudReady(true);setCloudStatus('Sparas i molnet')
  }
@@ -84,13 +115,20 @@ useEffect(()=>{
     const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
     if(sameAsLocal){versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
     if(dirtyRef.current){
-     setCloudStatus('En annan person har ändrat samma lov. Dina lokala ändringar är kvar men sparas inte förrän konflikten är löst.')
-     setCloudError('Samtidiga ändringar upptäcktes.')
+     const remoteData=normalizeStoredData(row.data,starter)
+     const merged=mergeConcurrent(baselineRef.current||localData,localData,remoteData)
+     baselineRef.current=remoteData
+     versionRef.current=row.updated_at||null
+     setCloudError('')
+     setCloudStatus('Live – ändringar från en annan enhet synkade')
+     setData(merged)
      return
     }
     versionRef.current=row.updated_at||null
     skipSaveRef.current=true
     const loaded=normalizeStoredData(row.data,starter)
+    baselineRef.current=loaded
+    baselineRef.current=loaded
     setPlanName(row.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
     setCloudStatus('Uppdaterat från en annan person')
     return
@@ -102,6 +140,7 @@ useEffect(()=>{
      if(removedId===activePlanIdRef.current&&remaining.length){
       const next=remaining[0];versionRef.current=next.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true
       const loaded=normalizeStoredData(next.data,starter)
+      baselineRef.current=loaded
       setActivePlanId(next.id);setPlanName(next.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
      }
      return remaining
@@ -133,13 +172,14 @@ useEffect(()=>{
   if(error){setCloudStatus('Kunde inte spara');setCloudError(error.message);return}
   if(!saved){setCloudStatus('Konflikt: någon annan har sparat detta lov. Dina ändringar är kvar här men inte sparade. Ladda om sidan innan du fortsätter.');setCloudError('Samtidiga ändringar upptäcktes.');return}
   versionRef.current=saved.updated_at||null;dirtyRef.current=false
+  baselineRef.current=payload.data
   setPlans(current=>current.map(p=>p.id===activePlanId?{...p,...saved}:p))
   setCloudStatus('Sparas i molnet')
  },650)
  return ()=>clearTimeout(timer)
 },[data,activeId,planName,activePlanId,cloudReady])
 useEffect(()=>{if(day&&day.id!==activeId)setActiveId(day.id)},[day,activeId])
-const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setSelectedId(null)}
+const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);baselineRef.current=loaded;setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setSelectedId(null)}
 const createPlan=async()=>{const blank=normalizeStoredData(null,starter);blank.holidayTitle='';const name='Nytt lov';setCloudStatus('Skapar lov...');const {data:created,error}=await supabase.from('saved_plans').insert({name,data:blank}).select().single();if(error){setAuthError(error.message);setCloudStatus('Kunde inte skapa lovet');return}setPlans(current=>[created,...current]);versionRef.current=created.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(created.id);setPlanName(name);setData(blank);setActiveId(null);setSelectedId(null);setCloudStatus('Sparas i molnet')}
 const deletePlan=async()=>{if(!activePlanId||plans.length<2)return;const pin=window.prompt('Ange PIN-koden för att ta bort lovet.');if(pin===null)return;if(!/^\\d{6,8}$/.test(pin)){window.alert('PIN-koden ska bestå av 6–8 siffror.');return}if(!confirm('Är du säker på att du vill ta bort det här lovet?'))return;setCloudStatus('Kontrollerar PIN...');const {data:deleted,error}=await supabase.rpc('delete_saved_plan_with_pin',{p_plan_id:activePlanId,p_pin:pin});if(error){setCloudError(error.message);setCloudStatus('Kunde inte ta bort lovet');return}if(!deleted){setCloudStatus('Fel PIN-kod');window.alert('Fel PIN-kod. Lovet är inte borttaget.');return}const remaining=plans.filter(p=>p.id!==activePlanId);setPlans(remaining);const p=remaining[0];versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setCloudStatus('Lovet är borttaget')}
 const patchDay=fn=>setData(d=>({...d,days:d.days.map(x=>x.id===day?.id?fn(x):x)}))
@@ -232,11 +272,11 @@ return <div className="app">
 <div className="dayInfoBar"><section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon childrenIcon">🧒</span><div><h2>Hur många barn?</h2><p>Antal anmälda idag</p></div></div><div className="childrenInput"><input aria-label="Antal anmälda barn" type="number" min="0" step="1" inputMode="numeric" value={day.children??""} onChange={e=>patchDay(d=>({...d,children:e.target.value===""?"":Math.max(0,Math.floor(Number(e.target.value)||0))}))}/><span>barn</span></div></section>
 <section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon staffIcon">👩‍🏫</span><div><h2>Personal som jobbar</h2><p>{day.staff.length} personer idag</p></div></div><div className="staffList">{day.staff.map(name=><div className="staffChip" key={name}><UserRound size={16}/><span>{name}</span><button aria-label={'Ta bort '+name} onClick={()=>patchDay(d=>({...d,staff:d.staff.filter(x=>x!==name),activities:d.activities.map(a=>a.staff===name?{...a,staff:''}:a)}))}><X size={15}/></button></div>)}</div><div className="addStaff"><input value={newStaff} onChange={e=>setNewStaff(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addStaff()} placeholder="Skriv personalens namn"/><button onClick={addStaff}><Plus/></button></div></section></div></section><div className="scheduleBody"><div className="timelineScroll"><div className="timeline"><div className="hourLabels">{Array.from({length:12},(_,i)=><div className="hourLabel" key={i} style={{top:i*HOUR_HEIGHT}}>{clock(START+i*60)}</div>)}</div><div ref={trackAreaRef} className={day.redDay?"trackArea redDayTrack":"trackArea"} onDragOver={e=>{e.preventDefault();setDragging(true);setHoverMinute(getMinute(e))}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHoverMinute(null)}} onDrop={onDrop}>
 {Array.from({length:12},(_,i)=><div key={i} className="hourLine" style={{top:i*HOUR_HEIGHT}}/>)}
-{placed.map(a=><div key={a.id} draggable onPointerDown={e=>{if(e.pointerType!=="mouse"){e.preventDefault();touchDragRef.current={type:"move",id:a.id};setDragging(true)}}} onDragStart={e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'move',id:a.id}));e.dataTransfer.effectAllowed='move';setDragging(true)}} onDragEnd={()=>{setDragging(false);setHoverMinute(null)}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}setSelectedId(a.id)}} className={'timeBlock '+a.color+(a.duration<=30?' shortBlock':'')+(selectedId===a.id?' chosen':'')} style={{top:((a.start-START)/60)*HOUR_HEIGHT,height:Math.max(18,(a.duration/60)*HOUR_HEIGHT-3),left:'calc('+(a.col*100/a.total)+'% + 5px)',width:'calc('+(100/a.total)+'% - 10px)'}} title="Dra för att flytta aktiviteten"><span className="blockEmoji">{a.emoji}</span><span className="blockText"><b>{a.title}</b><small>{clock(a.start)}–{clock(a.start+a.duration)}</small>{a.staff&&<small className="blockStaff">👤 {a.staff}</small>}</span><span className="blockGrip">⠿</span></div>)}
+{placed.map(a=><div key={a.id} draggable onPointerDown={e=>{if(e.pointerType!=="mouse"){e.preventDefault();touchDragRef.current={type:"move",id:a.id,startX:e.clientX,startY:e.clientY,moved:false};setDragging(true)}}} onDragStart={e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'move',id:a.id}));e.dataTransfer.effectAllowed='move';setDragging(true)}} onDragEnd={()=>{setDragging(false);setHoverMinute(null)}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}setSelectedId(a.id)}} className={'timeBlock '+a.color+(a.duration<=30?' shortBlock':'')+(selectedId===a.id?' chosen':'')} style={{top:((a.start-START)/60)*HOUR_HEIGHT,height:Math.max(18,(a.duration/60)*HOUR_HEIGHT-3),left:'calc('+(a.col*100/a.total)+'% + 5px)',width:'calc('+(100/a.total)+'% - 10px)'}} title="Dra för att flytta aktiviteten"><span className="blockEmoji">{a.emoji}</span><span className="blockText"><b>{a.title}</b><small>{clock(a.start)}–{clock(a.start+a.duration)}</small>{a.staff&&<small className="blockStaff">👤 {a.staff}</small>}</span><span className="blockGrip">⠿</span></div>)}
 {dragging&&hoverMinute!==null&&<div className="dropPreview" style={{top:((hoverMinute-START)/60)*HOUR_HEIGHT}}><span>{clock(hoverMinute)}</span></div>}
 {!day.activities.length&&<div className="emptyTimeline"><span>👇</span><b>Dra hit en aktivitet</b><small>Välj en färgglad byggkloss till höger</small></div>}
 </div></div></div>
-<div className="scheduleLibrary"><section className="sideCard activityLibrary activityShelf"><div className="libraryHeading"><div><h2>🧩 Välj aktivitet</h2><p>Dra en byggkloss till önskad tid i schemat</p></div><span>👇</span></div><div className="activityTiles">{data.library.map(item=><div className={'activityTile '+item.color} key={item.id} draggable onPointerDown={e=>{if(e.pointerType!=="mouse"){e.preventDefault();touchDragRef.current={type:"library",id:item.id};setDragging(true)}}} onDragStart={e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'library',id:item.id}));e.dataTransfer.effectAllowed='copy';setDragging(true)}} onDragEnd={()=>{setDragging(false);setHoverMinute(null)}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}addActivity(item,day.activities.length?Math.max(...day.activities.map(a=>a.start+a.duration)):START)}}><span className="tileEmoji">{item.emoji}</span><b>{item.title}</b><small>{item.duration} min</small></div>)}</div>{showAddActivity?<div className="newActivityForm"><input autoFocus value={newActivity} onChange={e=>setNewActivity(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addOwnActivity()} placeholder="Vad ska aktiviteten heta?"/><button onClick={addOwnActivity}><Check/></button><button className="cancelAdd" onClick={()=>setShowAddActivity(false)}><X/></button></div>:<button className="addActivityButton" onClick={()=>setShowAddActivity(true)}><Plus/> Lägg till egen aktivitet</button>}</section></div></div></div>
+<div className="scheduleLibrary"><section className="sideCard activityLibrary activityShelf"><div className="libraryHeading"><div><h2>🧩 Välj aktivitet</h2><p>Dra en byggkloss till önskad tid i schemat</p></div><span>👇</span></div><div className="activityTiles">{data.library.map(item=><div className={'activityTile '+item.color} key={item.id} draggable onPointerDown={e=>{if(e.pointerType!=="mouse"){e.preventDefault();touchDragRef.current={type:"library",id:item.id,startX:e.clientX,startY:e.clientY,moved:false};setDragging(true)}}} onDragStart={e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'library',id:item.id}));e.dataTransfer.effectAllowed='copy';setDragging(true)}} onDragEnd={()=>{setDragging(false);setHoverMinute(null)}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}addActivity(item,day.activities.length?Math.max(...day.activities.map(a=>a.start+a.duration)):START)}}><span className="tileEmoji">{item.emoji}</span><b>{item.title}</b><small>{item.duration} min</small></div>)}</div>{showAddActivity?<div className="newActivityForm"><input autoFocus value={newActivity} onChange={e=>setNewActivity(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addOwnActivity()} placeholder="Vad ska aktiviteten heta?"/><button onClick={addOwnActivity}><Check/></button><button className="cancelAdd" onClick={()=>setShowAddActivity(false)}><X/></button></div>:<button className="addActivityButton" onClick={()=>setShowAddActivity(true)}><Plus/> Lägg till egen aktivitet</button>}</section></div></div></div>
 </section><aside className="sideColumn"></aside></main>
 {selected&&<div className="activityModalBackdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedId(null)}}>
 <section className="activityModal" role="dialog" aria-modal="true" aria-label="Ändra aktivitet">
