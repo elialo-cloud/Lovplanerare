@@ -176,12 +176,12 @@ useEffect(()=>{
    const currentName=planNameRef.current.trim()||'Nytt lov'
    const sameAsLocal=row.name===currentName&&JSON.stringify(sharedPlanData(row.data))===JSON.stringify(localData)
    if(sameAsLocal){
-    baselineRef.current=normalizeStoredData(row.data,starter)
+    baselineRef.current=sharedPlanData(row.data)
     versionRef.current=row.updated_at||null
     dirtyRef.current=false
     return
    }
-   const remoteData=normalizeStoredData(row.data,starter)
+   const remoteData=sharedPlanData(row.data)
    if(dirtyRef.current){
     const merged=mergeConcurrent(baselineRef.current||localData,localData,remoteData)
     baselineRef.current=remoteData
