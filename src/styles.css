@@ -68,7 +68,7 @@
 .holidayTitleInput:focus{border-bottom-color:#68a477;outline:none}
 .holidayTitleInput::placeholder{color:#a1afa4;opacity:1}
 .currentDayLabel{margin:8px 0 0;color:#77857a;font-size:14px;font-weight:800}
-.blockStaff{font-size:10px;font-weight:900;color:#405f49;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blockStaff{font-size:10px;font-weight:900;color:#405f49;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shortBlock .blockStaff{display:block}
 @media(max-width:520px){.holidayTitleInput{font-size:28px}}
 
 /* Separat rubrik per dag och markering för röd dag */
@@ -327,7 +327,7 @@
   .blockText{gap:0}
   .blockText b{font-size:10px;line-height:1.05}
   .blockText small{font-size:8px;line-height:1}
-  .blockStaff{display:none}
+  .blockStaff{display:block}
   .shortBlock{padding:1px 4px;gap:0}
   .shortBlock .blockEmoji,.shortBlock .blockText small,.shortBlock .blockGrip{display:none}
   .shortBlock .blockText b{font-size:9px}
