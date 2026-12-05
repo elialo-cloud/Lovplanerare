@@ -255,7 +255,8 @@ const previewHoliday=()=>{
  const colors={peach:'#fff0e4',green:'#e8f5e9',blue:'#e9f2ff',yellow:'#fff7d9',purple:'#f1ebff',pink:'#ffedf3'};
  const borders={peach:'#e89b63',green:'#69a978',blue:'#7199d4',yellow:'#d8b94f',purple:'#9c80d2',pink:'#d78ca7'};
  ctx.fillStyle='#f5f8f5';ctx.fillRect(0,0,width,height);
- ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(data.holidayTitle||'Lovplanering',35,52);
+ const holidayName=planName.trim()||'Lovplanering';
+ ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(holidayName,35,52,Math.max(100,width-70));
  ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · Alla dagar visas bredvid varandra',37,83);
  days.forEach((d,index)=>{
   const x=timeW+index*dayW;
@@ -311,7 +312,7 @@ const previewHoliday=()=>{
    }
   });
  });
- setImageFilename('lovplanering-'+(data.holidayTitle||'hela-lovet').toLowerCase().replace(/[^a-z0-9åäö-]+/g,'-')+'.png');
+ setImageFilename(holidayName.toLowerCase().replace(/[^a-z0-9åäö-]+/g,'-').replace(/^-|-$/g,'')+'.png');
  setImagePreview(canvas.toDataURL('image/png'));
 }
 if(!data.days.length)return <div className="app setupPage"><div className="setupCard"><div className="logoMark">📋</div><p className="kicker">LOVPLANERAREN</p><h1>Nu planerar vi lovet!</h1><p className="lead">När börjar lovplaneringen och hur många dagar ska ni planera?</p><label className="setupDateField"><span>Första dagen</span><input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)}/></label><div className="numberPicker"><button aria-label="Minska antal dagar" onClick={()=>setDayCount(n=>Math.max(1,n-1))}><Minus/></button><strong>{dayCount}</strong><button aria-label="Öka antal dagar" onClick={()=>setDayCount(n=>Math.min(20,n+1))}><Plus/></button></div><p className="helper">📅 Vardagar skapas automatiskt – helger hoppas över. Välj mellan 1 och 20 dagar.</p><button className="bigPrimary" onClick={createDays}>Skapa {dayCount} dagar <ChevronRight/></button></div></div>
