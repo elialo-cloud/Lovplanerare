@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabaseClient.js'
 import { Plus, Minus, Trash2, Printer, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown } from 'lucide-react'
 import {
@@ -32,6 +32,7 @@ const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useStat
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[showAddActivity,setShowAddActivity]=useState(false)
 const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=useState(false),[copyTargetId,setCopyTargetId]=useState('')
 const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
+const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false)
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
 useEffect(()=>{
@@ -42,37 +43,88 @@ useEffect(()=>{
   if(cancelled)return
   if(error){setCloudStatus('Molnsparning kunde inte ansluta');setCloudError(error.message);return}
   if(rows?.length){
-   setPlans(rows);const chosen=rows[0];setActivePlanId(chosen.id);setPlanName(chosen.name)
+   setPlans(rows);const chosen=rows[0];versionRef.current=chosen.updated_at||null;dirtyRef.current=false;setActivePlanId(chosen.id);setPlanName(chosen.name)
    const loaded=normalizeStoredData(chosen.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
   }else{
    const local=initial();const name=local.holidayTitle?.trim()||'Mitt första lov'
    const {data:created,error:createError}=await supabase.from('saved_plans').insert({name,data:local}).select().single()
    if(cancelled)return
    if(createError){setCloudStatus('Kunde inte skapa första lovet');setCloudError(createError.message);return}
-   setPlans([created]);setActivePlanId(created.id);setPlanName(created.name);setData(local);setActiveId(local.activeDay||local.days[0]?.id||null)
+   setPlans([created]);versionRef.current=created.updated_at||null;dirtyRef.current=false;setActivePlanId(created.id);setPlanName(created.name);setData(local);setActiveId(local.activeDay||local.days[0]?.id||null)
   }
   setCloudReady(true);setCloudStatus('Sparas i molnet')
  }
  load()
  return ()=>{cancelled=true}
 },[])
+useEffect(()=>{
+ if(!cloudReady)return
+ const channel=supabase.channel('lovplanerare-saved-plans')
+  .on('postgres_changes',{event:'*',schema:'public',table:'saved_plans'},payload=>{
+   const row=payload.new
+   if(payload.eventType==='INSERT'&&row?.id){
+    setPlans(current=>current.some(p=>p.id===row.id)?current:[row,...current])
+    return
+   }
+   if(payload.eventType==='UPDATE'&&row?.id){
+    setPlans(current=>current.map(p=>p.id===row.id?row:p))
+    if(row.id!==activePlanId)return
+    const localData={...data,activeDay:activeId}
+    const sameAsLocal=row.name===(planName.trim()||'Nytt lov')&&JSON.stringify(row.data)===JSON.stringify(localData)
+    if(sameAsLocal){versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
+    if(dirtyRef.current){
+     setCloudStatus('En annan person har ändrat samma lov. Dina lokala ändringar är kvar men sparas inte förrän konflikten är löst.')
+     setCloudError('Samtidiga ändringar upptäcktes.')
+     return
+    }
+    versionRef.current=row.updated_at||null
+    skipSaveRef.current=true
+    const loaded=normalizeStoredData(row.data,starter)
+    setPlanName(row.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
+    setCloudStatus('Uppdaterat från en annan person')
+    return
+   }
+   if(payload.eventType==='DELETE'&&payload.old?.id){
+    const removedId=payload.old.id
+    setPlans(current=>{
+     const remaining=current.filter(p=>p.id!==removedId)
+     if(removedId===activePlanId&&remaining.length){
+      const next=remaining[0];versionRef.current=next.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true
+      const loaded=normalizeStoredData(next.data,starter)
+      setActivePlanId(next.id);setPlanName(next.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
+     }
+     return remaining
+    })
+   }
+  })
+  .subscribe(status=>{
+   if(status==='SUBSCRIBED')setCloudStatus('Live – sparas i molnet')
+  })
+ return ()=>{supabase.removeChannel(channel)}
+},[cloudReady,activePlanId,data,activeId,planName])
 useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
 useEffect(()=>{
  if(!cloudReady||!activePlanId)return
+ if(skipSaveRef.current){skipSaveRef.current=false;return}
+ dirtyRef.current=true
  setCloudStatus('Sparar...')
  const timer=setTimeout(async()=>{
   const payload={name:planName.trim()||'Nytt lov',data:{...data,activeDay:activeId},updated_at:new Date().toISOString()}
-  const {error}=await supabase.from('saved_plans').update(payload).eq('id',activePlanId)
+  let query=supabase.from('saved_plans').update(payload).eq('id',activePlanId)
+  if(versionRef.current)query=query.eq('updated_at',versionRef.current)
+  const {data:saved,error}=await query.select().maybeSingle()
   if(error){setCloudStatus('Kunde inte spara');setCloudError(error.message);return}
-  setPlans(current=>current.map(p=>p.id===activePlanId?{...p,...payload}:p))
+  if(!saved){setCloudStatus('Konflikt: någon annan har sparat detta lov. Dina ändringar är kvar här men inte sparade. Ladda om sidan innan du fortsätter.');setCloudError('Samtidiga ändringar upptäcktes.');return}
+  versionRef.current=saved.updated_at||null;dirtyRef.current=false
+  setPlans(current=>current.map(p=>p.id===activePlanId?{...p,...saved}:p))
   setCloudStatus('Sparas i molnet')
  },650)
  return ()=>clearTimeout(timer)
 },[data,activeId,planName,activePlanId,cloudReady])
 useEffect(()=>{if(day&&day.id!==activeId)setActiveId(day.id)},[day,activeId])
-const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setSelectedId(null)}
-const createPlan=async()=>{const blank=normalizeStoredData(null,starter);blank.holidayTitle='';const name='Nytt lov';setCloudStatus('Skapar lov...');const {data:created,error}=await supabase.from('saved_plans').insert({name,data:blank}).select().single();if(error){setAuthError(error.message);setCloudStatus('Kunde inte skapa lovet');return}setPlans(current=>[created,...current]);setActivePlanId(created.id);setPlanName(name);setData(blank);setActiveId(null);setSelectedId(null);setCloudStatus('Sparas i molnet')}
-const deletePlan=async()=>{if(!activePlanId||plans.length<2)return;const pin=window.prompt('Ange PIN-koden för att ta bort lovet.');if(pin===null)return;if(!/^\\d{6,8}$/.test(pin)){window.alert('PIN-koden ska bestå av 6–8 siffror.');return}if(!confirm('Är du säker på att du vill ta bort det här lovet?'))return;setCloudStatus('Kontrollerar PIN...');const {data:deleted,error}=await supabase.rpc('delete_saved_plan_with_pin',{p_plan_id:activePlanId,p_pin:pin});if(error){setCloudError(error.message);setCloudStatus('Kunde inte ta bort lovet');return}if(!deleted){setCloudStatus('Fel PIN-kod');window.alert('Fel PIN-kod. Lovet är inte borttaget.');return}const remaining=plans.filter(p=>p.id!==activePlanId);setPlans(remaining);const p=remaining[0];setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setCloudStatus('Lovet är borttaget')}
+const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setSelectedId(null)}
+const createPlan=async()=>{const blank=normalizeStoredData(null,starter);blank.holidayTitle='';const name='Nytt lov';setCloudStatus('Skapar lov...');const {data:created,error}=await supabase.from('saved_plans').insert({name,data:blank}).select().single();if(error){setAuthError(error.message);setCloudStatus('Kunde inte skapa lovet');return}setPlans(current=>[created,...current]);versionRef.current=created.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(created.id);setPlanName(name);setData(blank);setActiveId(null);setSelectedId(null);setCloudStatus('Sparas i molnet')}
+const deletePlan=async()=>{if(!activePlanId||plans.length<2)return;const pin=window.prompt('Ange PIN-koden för att ta bort lovet.');if(pin===null)return;if(!/^\\d{6,8}$/.test(pin)){window.alert('PIN-koden ska bestå av 6–8 siffror.');return}if(!confirm('Är du säker på att du vill ta bort det här lovet?'))return;setCloudStatus('Kontrollerar PIN...');const {data:deleted,error}=await supabase.rpc('delete_saved_plan_with_pin',{p_plan_id:activePlanId,p_pin:pin});if(error){setCloudError(error.message);setCloudStatus('Kunde inte ta bort lovet');return}if(!deleted){setCloudStatus('Fel PIN-kod');window.alert('Fel PIN-kod. Lovet är inte borttaget.');return}const remaining=plans.filter(p=>p.id!==activePlanId);setPlans(remaining);const p=remaining[0];versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=normalizeStoredData(p.data,starter);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null);setCloudStatus('Lovet är borttaget')}
 const patchDay=fn=>setData(d=>({...d,days:d.days.map(x=>x.id===day?.id?fn(x):x)}))
 const placed=useMemo(()=>placement(day?.activities||[]),[day?.activities])
 const createDays=()=>{const days=Array.from({length:dayCount},(_,i)=>({...freshDay(i),date:dateForIndex(startDate,i)}));setData(d=>({...d,days}));setActiveId(days[0].id);setSelectedId(null)}
