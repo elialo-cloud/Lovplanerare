@@ -1792,3 +1792,8 @@
 }
 .activityTile { cursor: grab; }
 .timeBlock { cursor: grab; }
+
+
+/* Quick reset for the currently selected day */
+.dayTabs .clearDayButton{display:flex;align-items:center;justify-content:center;gap:6px;color:#a65348;text-decoration:none;background:#fff3f0;border:1px solid #f1d8d2;border-radius:9px;padding:8px 10px;white-space:nowrap}
+.dayTabs .clearDayButton:hover{background:#ffe9e4}
