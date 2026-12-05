@@ -1603,3 +1603,37 @@
 .logoutButton{background:#fff;border-color:#e1e8e2;color:#718078}
 @media(max-width:1050px){.topbar{gap:10px}.topRight{gap:7px}.cloudSaveStatus{display:none}.planNameInput{max-width:105px}.savedPlanSelect{max-width:120px}}
 @media(max-width:700px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:10px 14px}.topRight{width:100%;flex-wrap:wrap}.savedPlanSelect{flex:1;max-width:none}.planNameInput{flex:1;max-width:none}.cloudSaveStatus{display:block}.newPlanButton,.logoutButton{font-size:11px}.authCard{padding:30px 22px}}
+
+
+/* Align the staff add button precisely with its input. */
+.settingsStrip .dayInfoCard:last-child .addStaff{
+  display:flex;
+  align-items:stretch;
+  gap:6px;
+}
+.settingsStrip .dayInfoCard:last-child .addStaff input{
+  height:32px;
+  min-height:32px;
+  box-sizing:border-box;
+}
+.settingsStrip .dayInfoCard:last-child .addStaff button{
+  width:32px;
+  min-width:32px;
+  height:32px;
+  min-height:32px;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:9px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  box-sizing:border-box;
+}
+.settingsStrip .dayInfoCard:last-child .addStaff button svg{
+  display:block;
+  width:16px;
+  height:16px;
+  flex:none;
+}
