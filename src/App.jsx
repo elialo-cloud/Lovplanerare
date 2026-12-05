@@ -23,7 +23,8 @@ const mergeConcurrent=(base,local,remote)=>{
  if(sameValue(local,base))return remote
  if(sameValue(remote,base))return local
  if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(remote)){
-  const keyed=[...base,...local,...remote]\n  if(keyed.length&&keyed.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id)){
+  const keyed=[...base,...local,...remote]
+  if(keyed.length&&keyed.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id)){
    const bm=new Map(base.map(x=>[x.id,x])),lm=new Map(local.map(x=>[x.id,x])),rm=new Map(remote.map(x=>[x.id,x]))
    const order=[...remote.map(x=>x.id),...local.map(x=>x.id).filter(id=>!rm.has(id))]
    return [...new Set(order)].flatMap(id=>{
@@ -127,7 +128,6 @@ useEffect(()=>{
     versionRef.current=row.updated_at||null
     skipSaveRef.current=true
     const loaded=normalizeStoredData(row.data,starter)
-    baselineRef.current=loaded
     baselineRef.current=loaded
     setPlanName(row.name);setData(loaded);setActiveId(loaded.activeDay||loaded.days[0]?.id||null)
     setCloudStatus('Uppdaterat från en annan person')
