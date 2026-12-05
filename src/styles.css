@@ -1835,3 +1835,46 @@
  .dayTabItem .dayTab.active{padding:7px 9px}
  .editDayTabButton{width:28px;flex-basis:28px}
 }
+
+
+/* Activity blocks adapt their complete content to the available block size. */
+.timeBlock{container-type:size;display:flex;align-items:stretch;gap:clamp(2px,1.4cqi,9px);padding:clamp(2px,1.8cqi,8px);min-width:0}
+.timeBlock .blockEmoji{align-self:center;font-size:clamp(9px,7cqi,25px)}
+.timeBlock .blockText{flex:1 1 auto;align-self:center;min-width:0;max-width:100%;gap:clamp(0px,.6cqi,3px);overflow:hidden}
+.timeBlock .blockText b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(8px,4.2cqi,14px);line-height:1.08}
+.timeBlock .blockText small{display:block;font-size:clamp(7px,3cqi,11px);line-height:1.1}
+.timeBlock .blockStaff{display:flex;align-items:flex-start;gap:3px;min-width:0;max-width:100%;white-space:normal;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(7px,3.2cqi,10px);line-height:1.1;font-weight:800}
+.timeBlock .blockStaff svg{flex:none;margin-top:1px}
+.timeBlock .blockGrip{display:none}
+@container (max-height:38px){
+ .blockEmoji{display:none}
+ .blockText{align-self:center}
+ .blockText b{-webkit-line-clamp:2;font-size:clamp(8px,4.5cqi,12px)}
+ .blockText small{display:none}
+ .blockStaff{font-size:clamp(7px,3.5cqi,9px)}
+}
+@container (max-height:23px){
+ .blockText{flex-direction:row;align-items:center;gap:4px}
+ .blockText b{-webkit-line-clamp:1;flex:1 1 auto}
+ .blockStaff{flex:0 1 auto;max-width:48%;font-size:7px}
+}
+@container (max-width:105px){
+ .blockEmoji{display:none}
+ .blockText b{font-size:clamp(8px,5cqi,12px)}
+ .blockStaff{font-size:clamp(7px,3.5cqi,9px)}
+}
+@media(max-width:700px){
+ .timeBlock{padding:2px 4px;gap:2px}
+ .timeBlock .blockText b{font-size:clamp(8px,4.2cqi,11px)}
+ .timeBlock .blockText small{font-size:clamp(7px,3cqi,9px)}
+ .timeBlock .blockStaff{font-size:clamp(7px,3.1cqi,9px)}
+}
+.assignedStaffField{display:flex;flex-direction:column;gap:7px;margin:14px 0;color:#607166;font-size:13px;font-weight:900}
+.assignedStaffField>span{font-size:13px}
+.assignedStaffField>p{margin:-3px 0 2px;color:#829086;font-size:11px;font-weight:600}
+.assignedStaffOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:190px;overflow:auto;padding:2px}
+.assignedStaffOption{display:flex;flex-direction:row!important;align-items:center;gap:8px!important;min-width:0;margin:0!important;padding:9px 10px;border:1px solid #dfe8e0;border-radius:9px;background:#fbfdfb;color:#405548!important;font-size:12px!important;font-weight:800!important;cursor:pointer}
+.assignedStaffOption input{width:17px!important;min-width:17px;min-height:17px!important;height:17px;margin:0;accent-color:#4c8a5a}
+.assignedStaffOption span{min-width:0;overflow-wrap:anywhere}
+.assignedStaffField>small{color:#8a978d;font-size:11px;font-weight:600}
+@media(max-width:420px){.assignedStaffOptions{grid-template-columns:1fr}}
