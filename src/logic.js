@@ -130,7 +130,7 @@ const normalizeActivity = (activity, index) => {
     emoji: typeof source.emoji === 'string' && source.emoji ? source.emoji : '⭐',
     color: COLORS.has(source.color) ? source.color : 'green',
     ...times,
-    staff: typeof source.staff === 'string' ? source.staff : ''
+    staff: [...new Set((Array.isArray(source.staff) ? source.staff : typeof source.staff === 'string' && source.staff.trim() ? [source.staff] : []).filter(name => typeof name === 'string').map(name => name.trim()).filter(Boolean))]
   }
 }
 
