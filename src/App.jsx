@@ -32,7 +32,7 @@ const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useStat
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[showAddActivity,setShowAddActivity]=useState(false)
 const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=useState(false),[copyTargetId,setCopyTargetId]=useState('')
 const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
-const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false)
+const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false)
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
 useEffect(()=>{
@@ -69,6 +69,8 @@ useEffect(()=>{
    if(payload.eventType==='UPDATE'&&row?.id){
     setPlans(current=>current.map(p=>p.id===row.id?row:p))
     if(row.id!==activePlanId)return
+    // Ignore this client's own database event; the save response updates versionRef.
+    if(savingRef.current||row.updated_at===versionRef.current)return
     const localData={...data,activeDay:activeId}
     const sameAsLocal=row.name===(planName.trim()||'Nytt lov')&&JSON.stringify(row.data)===JSON.stringify(localData)
     if(sameAsLocal){versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
@@ -112,7 +114,9 @@ useEffect(()=>{
   const payload={name:planName.trim()||'Nytt lov',data:{...data,activeDay:activeId},updated_at:new Date().toISOString()}
   let query=supabase.from('saved_plans').update(payload).eq('id',activePlanId)
   if(versionRef.current)query=query.eq('updated_at',versionRef.current)
+  savingRef.current=true
   const {data:saved,error}=await query.select().maybeSingle()
+  savingRef.current=false
   if(error){setCloudStatus('Kunde inte spara');setCloudError(error.message);return}
   if(!saved){setCloudStatus('Konflikt: någon annan har sparat detta lov. Dina ändringar är kvar här men inte sparade. Ladda om sidan innan du fortsätter.');setCloudError('Samtidiga ändringar upptäcktes.');return}
   versionRef.current=saved.updated_at||null;dirtyRef.current=false
