@@ -37,28 +37,112 @@ const parseISO = iso => {
   if (typeof iso !== 'string') return null
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
   if (!match) return null
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-  if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) return null
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12))
+  if (date.getUTCFullYear() !== Number(match[1]) || date.getUTCMonth() !== Number(match[2]) - 1 || date.getUTCDate() !== Number(match[3])) return null
   return date
 }
 
 const toISO = date => [
-  date.getFullYear(),
-  String(date.getMonth() + 1).padStart(2, '0'),
-  String(date.getDate()).padStart(2, '0')
+  date.getUTCFullYear(),
+  String(date.getUTCMonth() + 1).padStart(2, '0'),
+  String(date.getUTCDate()).padStart(2, '0')
 ].join('-')
 
-const isWeekend = date => date.getDay() === 0 || date.getDay() === 6
+const isWeekend = date => date.getUTCDay() === 0 || date.getUTCDay() === 6
+
+// ISO 8601: weeks start Monday; week 1 is the week containing 4 January.
+export const dayWeekNumber = iso => {
+  const date = parseISO(iso)
+  if (!date) return null
+  const thursday = new Date(date)
+  thursday.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7))
+  const yearStart = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 1, 12))
+  return Math.ceil((((thursday - yearStart) / 86400000) + 1) / 7)
+}
+
+const easterSunday = year => {
+  const a = year % 19
+  const b = Math.floor(year / 100)
+  const c = year % 100
+  const d = Math.floor(b / 4)
+  const e = b % 4
+  const f = Math.floor((b + 8) / 25)
+  const g = Math.floor((b - f + 1) / 3)
+  const h = (19 * a + b - d - g + 15) % 30
+  const i = Math.floor(c / 4)
+  const k = c % 4
+  const l = (32 + 2 * e + 2 * i - h - k) % 7
+  const m = Math.floor((a + 11 * h + 22 * l) / 451)
+  const month = Math.floor((h + l - 7 * m + 114) / 31)
+  const day = ((h + l - 7 * m + 114) % 31) + 1
+  return new Date(Date.UTC(year, month - 1, day, 12))
+}
+
+const isoFromDate = date => toISO(date)
+const shiftDate = (date, amount) => {
+  const next = new Date(date)
+  next.setUTCDate(next.getUTCDate() + amount)
+  return next
+}
+
+export const getSwedishCalendarInfo = iso => {
+  const date = parseISO(iso)
+  if (!date) return { holidayName: '', isRedDay: false, note: '' }
+  const year = date.getUTCFullYear()
+  const month = date.getUTCMonth() + 1
+  const day = date.getUTCDate()
+  const easter = easterSunday(year)
+  const easterOffset = Math.round((date - easter) / 86400000)
+  const fixed = {
+    '1-1': 'Nyårsdagen',
+    '1-6': 'Trettondedag jul',
+    '5-1': 'Första maj',
+    '6-6': 'Sveriges nationaldag',
+    '12-25': 'Juldagen',
+    '12-26': 'Annandag jul'
+  }
+  const fixedName = fixed[month + '-' + day]
+  if (fixedName) return { holidayName: fixedName, isRedDay: true, note: '' }
+  const easterNames = {
+    [-2]: 'Långfredagen',
+    [0]: 'Påskdagen',
+    [1]: 'Annandag påsk',
+    [39]: 'Kristi himmelsfärdsdag'
+  }
+  if (easterNames[easterOffset]) return { holidayName: easterNames[easterOffset], isRedDay: true, note: '' }
+
+  // Midsummer Day is the Saturday between 20 and 26 June.
+  if (month === 6 && date.getUTCDay() === 6 && day >= 20 && day <= 26)
+    return { holidayName: 'Midsommardagen', isRedDay: true, note: '' }
+
+  // All Saints' Day is the Saturday between 31 October and 6 November.
+  if (date.getUTCDay() === 6 && ((month === 10 && day >= 31) || (month === 11 && day <= 6)))
+    return { holidayName: 'Alla helgons dag', isRedDay: true, note: '' }
+
+  const eves = {
+    '1-5': 'Trettondagsafton',
+    '6-5': 'Midsommarafton',
+    '12-24': 'Julafton',
+    '12-31': 'Nyårsafton'
+  }
+  if (eves[month + '-' + day]) return { holidayName: '', isRedDay: false, note: eves[month + '-' + day] }
+  // Midsummer Eve is the Friday immediately before Midsummer Day.
+  const nextDay = shiftDate(date, 1)
+  if (month === 6 && date.getUTCDay() === 5 && nextDay.getUTCDate() >= 20 && nextDay.getUTCDate() <= 26)
+    return { holidayName: '', isRedDay: false, note: 'Midsommarafton' }
+
+  return { holidayName: '', isRedDay: false, note: '' }
+}
 
 export const addWeekdays = (iso, count = 1) => {
   const date = parseISO(iso)
   if (!date) return ''
   let remaining = Math.max(0, Math.floor(Number(count) || 0))
   while (remaining > 0) {
-    date.setDate(date.getDate() + 1)
+    date.setUTCDate(date.getUTCDate() + 1)
     if (!isWeekend(date)) remaining--
   }
-  while (isWeekend(date)) date.setDate(date.getDate() + 1)
+  while (isWeekend(date)) date.setUTCDate(date.getUTCDate() + 1)
   return toISO(date)
 }
 
@@ -66,10 +150,10 @@ export const addWeekdays = (iso, count = 1) => {
 export const dateForIndex = (iso, index) => {
   const date = parseISO(iso)
   if (!date) return ''
-  while (isWeekend(date)) date.setDate(date.getDate() + 1)
+  while (isWeekend(date)) date.setUTCDate(date.getUTCDate() + 1)
   let remaining = Math.max(0, Math.floor(Number(index) || 0))
   while (remaining > 0) {
-    date.setDate(date.getDate() + 1)
+    date.setUTCDate(date.getUTCDate() + 1)
     if (!isWeekend(date)) remaining--
   }
   return toISO(date)
@@ -81,7 +165,8 @@ export const dayDateLabel = date => {
   return new Intl.DateTimeFormat('sv-SE', {
     weekday: 'long',
     day: 'numeric',
-    month: 'long'
+    month: 'long',
+    timeZone: 'UTC'
   }).format(parsed)
 }
 
