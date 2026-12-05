@@ -33,6 +33,21 @@ create policy "Public can update saved plans"
 create index if not exists saved_plans_updated_idx
   on public.saved_plans (updated_at desc);
 
+-- Enable Supabase Realtime events for shared holiday plans.
+do $realtime$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'saved_plans'
+  ) then
+    alter publication supabase_realtime add table public.saved_plans;
+  end if;
+end;
+$realtime$;
+
+
 -- Store only a bcrypt hash of the deletion PIN in a private schema.
 create extension if not exists pgcrypto with schema extensions;
 create schema if not exists private;
