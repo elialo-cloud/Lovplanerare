@@ -1878,3 +1878,68 @@
 .assignedStaffOption span{min-width:0;overflow-wrap:anywhere}
 .assignedStaffField>small{color:#8a978d;font-size:11px;font-weight:600}
 @media(max-width:420px){.assignedStaffOptions{grid-template-columns:1fr}}
+
+
+/* Dagflikarna ska fördela sig dynamiskt i tillgänglig bredd när dagar läggs till. */
+.dayTabs .dayTabList{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  gap:8px;
+  overflow:visible;
+  padding:2px 0;
+  overscroll-behavior:initial;
+}
+.dayTabs .dayTabItem{
+  display:flex;
+  width:100%;
+  min-width:0;
+  flex:initial;
+  gap:3px;
+}
+.dayTabs .dayTabItem .dayTab,
+.dayTabs .dayTabItem .dayTab.active{
+  flex:1 1 0;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:8px 9px;
+}
+.dayTabs .dayTabItem .dayTab span{
+  display:block;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.2;
+}
+.dayTabs .dayTabItem .editDayTabButton{
+  flex:0 0 28px;
+  width:28px;
+  min-width:28px;
+}
+@media(max-width:700px){
+  .dayTabs .dayTabList{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+    gap:7px;
+    overflow:visible;
+    padding:2px 0;
+  }
+  .dayTabs .dayTabItem .dayTab,
+  .dayTabs .dayTabItem .dayTab.active{
+    min-width:0;
+    width:100%;
+    padding:8px 8px;
+  }
+  .dayTabs .dayTabItem .editDayTabButton{
+    flex-basis:26px;
+    width:26px;
+    min-width:26px;
+  }
+}
