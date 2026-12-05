@@ -1637,3 +1637,38 @@
   height:16px;
   flex:none;
 }
+
+
+/* Prevent the day tabs from colliding with the action buttons. */
+.dayTabs{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  row-gap:10px;
+}
+.dayTabsLabel{
+  flex:0 0 auto;
+}
+.dayTabList{
+  flex:1 1 360px;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+}
+.dayTabs .addDayButton,
+.dayTabs .resetDays{
+  position:relative;
+  flex:0 0 auto;
+  width:auto;
+  max-width:100%;
+  margin:0;
+  white-space:nowrap;
+}
+@media(max-width:780px){
+  .dayTabs{align-items:center}
+  .dayTabsLabel{flex:1 1 100%;width:auto}
+  .dayTabList{flex:1 1 100%;width:100%;min-width:0}
+  .dayTabs .addDayButton,
+  .dayTabs .resetDays{flex:1 1 auto}
+}
