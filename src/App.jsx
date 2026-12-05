@@ -156,6 +156,54 @@ useEffect(()=>{
   })
  return ()=>{supabase.removeChannel(channel)}
 },[cloudReady])
+useEffect(()=>{
+ if(!cloudReady||!activePlanId)return
+ let stopped=false,inFlight=false
+ const checkForUpdates=async()=>{
+  if(stopped||inFlight||savingRef.current)return
+  const id=activePlanIdRef.current
+  if(!id)return
+  inFlight=true
+  try{
+   const {data:row,error}=await supabase.from('saved_plans').select('id,name,data,updated_at').eq('id',id).maybeSingle()
+   if(error||!row||stopped)return
+   setPlans(current=>current.map(p=>p.id===row.id?{...p,...row}:p))
+   if(row.updated_at===versionRef.current)return
+   if(row.id!==activePlanIdRef.current)return
+   const localData={...dataRef.current,activeDay:activeIdRef.current}
+   const currentName=planNameRef.current.trim()||'Nytt lov'
+   const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
+   if(sameAsLocal){
+    baselineRef.current=normalizeStoredData(row.data,starter)
+    versionRef.current=row.updated_at||null
+    dirtyRef.current=false
+    return
+   }
+   const remoteData=normalizeStoredData(row.data,starter)
+   if(dirtyRef.current){
+    const merged=mergeConcurrent(baselineRef.current||localData,localData,remoteData)
+    baselineRef.current=remoteData
+    versionRef.current=row.updated_at||null
+    setCloudError('')
+    setCloudStatus('Synkat – ändringar från annan enhet')
+    setData(merged)
+   }else{
+    versionRef.current=row.updated_at||null
+    skipSaveRef.current=true
+    baselineRef.current=remoteData
+    setPlanName(row.name)
+    setData(remoteData)
+    setActiveId(remoteData.activeDay||remoteData.days[0]?.id||null)
+    setCloudStatus('Uppdaterat från annan enhet')
+   }
+  }catch(error){
+   if(!stopped){setCloudError(String(error));setCloudStatus('Kunde inte kontrollera synk')}
+  }finally{inFlight=false}
+ }
+ checkForUpdates()
+ const timer=setInterval(checkForUpdates,500)
+ return ()=>{stopped=true;clearInterval(timer)}
+},[cloudReady,activePlanId])
 useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
 useEffect(()=>{
  if(!cloudReady||!activePlanId)return
