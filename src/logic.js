@@ -78,7 +78,6 @@ const easterSunday = year => {
   return new Date(Date.UTC(year, month - 1, day, 12))
 }
 
-const isoFromDate = date => toISO(date)
 const shiftDate = (date, amount) => {
   const next = new Date(date)
   next.setUTCDate(next.getUTCDate() + amount)
@@ -121,7 +120,6 @@ export const getSwedishCalendarInfo = iso => {
 
   const eves = {
     '1-5': 'Trettondagsafton',
-    '6-5': 'Midsommarafton',
     '12-24': 'Julafton',
     '12-31': 'Nyårsafton'
   }
