@@ -156,6 +156,46 @@ useEffect(()=>{
   })
  return ()=>{supabase.removeChannel(channel)}
 },[cloudReady])
+useEffect(()=>{
+ if(!cloudReady)return
+ let stopped=false
+ const syncLatest=async()=>{
+  const id=activePlanIdRef.current
+  if(!id)return
+  const {data:row,error}=await supabase.from('saved_plans').select('id,name,data,updated_at').eq('id',id).maybeSingle()
+  if(stopped||error||!row||row.updated_at===versionRef.current)return
+  setPlans(current=>current.map(p=>p.id===row.id?{...p,...row}:p))
+  const localData={...dataRef.current,activeDay:activeIdRef.current}
+  const currentName=planNameRef.current.trim()||'Nytt lov'
+  const remoteData=normalizeStoredData(row.data,starter)
+  const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
+  if(sameAsLocal){
+   baselineRef.current=remoteData
+   versionRef.current=row.updated_at||null
+   dirtyRef.current=false
+   return
+  }
+  if(dirtyRef.current){
+   const merged=mergeConcurrent(baselineRef.current||localData,localData,remoteData)
+   baselineRef.current=remoteData
+   versionRef.current=row.updated_at||null
+   setCloudError('')
+   setCloudStatus('Synkade ändringar från en annan enhet')
+   setData(merged)
+  }else{
+   baselineRef.current=remoteData
+   versionRef.current=row.updated_at||null
+   skipSaveRef.current=true
+   setPlanName(row.name)
+   setData(remoteData)
+   setActiveId(remoteData.activeDay||remoteData.days[0]?.id||null)
+   setCloudStatus('Uppdaterat från en annan enhet')
+  }
+ }
+ syncLatest()
+ const timer=setInterval(syncLatest,1500)
+ return ()=>{stopped=true;clearInterval(timer)}
+},[cloudReady])
 useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
 useEffect(()=>{
  if(!cloudReady||!activePlanId)return
