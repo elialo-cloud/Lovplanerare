@@ -44,9 +44,9 @@ create table if not exists private.app_security_settings (
 );
 revoke all on table private.app_security_settings from public, anon, authenticated;
 
--- IMPORTANT: Replace 123456 with your own 6–8 digit PIN before running this SQL.
+-- IMPORTANT: Replace BYT_UT_TILL_EGEN_PIN with your own 6–8 digit PIN before running this SQL.
 insert into private.app_security_settings (setting_key, setting_value)
-values ('delete_pin_hash', extensions.crypt('123456', extensions.gen_salt('bf')))
+values ('delete_pin_hash', extensions.crypt('BYT_UT_TILL_EGEN_PIN', extensions.gen_salt('bf')))
 on conflict (setting_key) do update
 set setting_value = excluded.setting_value;
 
