@@ -1797,3 +1797,28 @@
 /* Quick reset for the currently selected day */
 .dayTabs .clearDayButton{display:flex;align-items:center;justify-content:center;gap:6px;color:#a65348;text-decoration:none;background:#fff3f0;border:1px solid #f1d8d2;border-radius:9px;padding:8px 10px;white-space:nowrap}
 .dayTabs .clearDayButton:hover{background:#ffe9e4}
+
+/* Förhandsvisning innan PNG laddas ner */
+.imagePreviewBackdrop{z-index:1100}
+.imagePreviewModal{width:min(96vw,1100px);max-height:92vh;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #dfe9e0;border-radius:20px;padding:20px;box-shadow:0 20px 70px rgba(20,40,25,.25)}
+.imagePreviewModal .editHeading{flex:none}
+.imagePreviewModal .editHeading h2{margin:0;font-size:21px}
+.imagePreviewModal .editHeading p{margin:3px 0 0;color:#7a897e;font-size:13px;font-weight:700}
+.imagePreviewModal .editHeading button{width:38px;height:38px;border:0;border-radius:10px;background:#f1f5f1;color:#53675a;display:grid;place-items:center}
+.imagePreviewFrame{min-height:0;overflow:auto;background:#eef2ee;border:1px solid #e1e8e1;border-radius:12px;padding:10px;text-align:center}
+.imagePreviewFrame img{display:block;width:auto;height:auto;max-width:100%;max-height:68vh;object-fit:contain;margin:0 auto;border-radius:5px;box-shadow:0 2px 12px rgba(20,40,25,.12)}
+.imagePreviewModal .activityModalActions{flex:none;justify-content:flex-end}
+.imagePreviewModal .activityModalActions .deleteActivity{width:auto;flex:0 0 auto;padding:11px 20px}
+.imagePreviewModal .activityModalActions .doneActivity{flex:0 0 auto;padding:11px 20px}
+@media(max-width:700px){
+ .imagePreviewBackdrop{padding:8px;align-items:center}
+ .imagePreviewModal{width:100%;max-height:94dvh;padding:12px;border-radius:15px;gap:10px}
+ .imagePreviewFrame{padding:5px}
+ .imagePreviewFrame img{max-height:72dvh}
+ .imagePreviewModal .activityModalActions{gap:7px}
+ .imagePreviewModal .activityModalActions button{min-height:44px;font-size:13px;padding:9px 12px}
+}
+/* Visa ansvarig i aktivitetsblock även på mindre skärmar när blocket har plats. */
+@media(max-width:700px){
+ .timeBlock:not(.shortBlock) .blockStaff{display:block}
+}
