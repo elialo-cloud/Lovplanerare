@@ -283,9 +283,9 @@ const previewHoliday=()=>{
   ctx.fillStyle=d.redDay?'#fff0f0':'#fff';ctx.fillRect(x,100,dayW-5,top-100);
   if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x,100,dayW-5,top-100);}
   ctx.fillStyle='#263c2e';ctx.font='900 22px Nunito,Arial';ctx.fillText((index+1)+'. '+dayDisplayName(d,index),x+12,130,dayW-25);
-  ctx.fillStyle='#647568';ctx.font='700 13px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,151,dayW-25);
-  ctx.fillText('Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),x+12,170,dayW-25);
-  if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){const holiday=getSwedishCalendarInfo(d.date).holidayName||'RÖD DAG';ctx.fillStyle='#a52e2e';ctx.font='900 14px Nunito,Arial';ctx.fillText(holiday.toLocaleUpperCase('sv-SE'),x+12,190);}
+  ctx.fillStyle='#647568';ctx.font='800 13px Nunito,Arial';ctx.fillText('v. '+(dayWeekNumber(d.date)??'–')+' · '+dayDateLabel(d.date),x+12,151,dayW-25);\n  ctx.font='700 13px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,170,dayW-25);
+  ctx.fillText('Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),x+12,189,dayW-25);
+  if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){const holiday=getSwedishCalendarInfo(d.date).holidayName||'RÖD DAG';ctx.fillStyle='#a52e2e';ctx.font='900 14px Nunito,Arial';ctx.fillText(holiday.toLocaleUpperCase('sv-SE'),x+12,207);}
  });
  const gridTop=top;
  ctx.fillStyle='#fff';ctx.fillRect(timeW,gridTop,days.length*dayW,11*row);
@@ -346,7 +346,7 @@ return <div className="app">
  <div className="dayTabsTop">
   <div className="dayTabsLabel"><CalendarDays size={19}/><b>Välj dag</b><span>{data.days.length} dagar</span></div>
   <div className="dayTabList">{data.days.map((d,i)=><div className="dayTabItem" key={d.id}>
-   <button className={d.id===day.id?'dayTab active':'dayTab'} onClick={()=>{setActiveId(d.id);setSelectedId(null)}}><span>{dayDisplayName(d,i)}</span><small>{d.date?'v. '+dayWeekNumber(d.date)+' · ':''}{getSwedishCalendarInfo(d.date).isRedDay?'🔴 '+getSwedishCalendarInfo(d.date).holidayName+' · ':''}{d.activities.length?d.activities.length+' aktiviteter':'Planera dag'}</small></button>
+   <button className={d.id===day.id?'dayTab active':'dayTab'} onClick={()=>{setActiveId(d.id);setSelectedId(null)}}><span>{d.label?.trim()||dayDateLabel(d.date)||'Välj datum'}</span><small>{d.date?(d.label?.trim()?dayDateLabel(d.date)+' · ':'')+'v. '+dayWeekNumber(d.date)+' · ':''}{getSwedishCalendarInfo(d.date).isRedDay?'🔴 '+getSwedishCalendarInfo(d.date).holidayName+' · ':''}{getSwedishCalendarInfo(d.date).note?getSwedishCalendarInfo(d.date).note+' · ':''}{d.activities.length?d.activities.length+' aktiviteter':'Planera dag'}</small></button>
    <button type="button" className="editDayTabButton" aria-label={'Ändra '+dayDisplayName(d,i)} title="Ändra dag eller datum" onClick={()=>{setActiveId(d.id);setEditDayId(d.id);setEditDayLabel(d.label||'');setEditDayDate(d.date||'');setShowEditDay(true)}}><Pencil size={14}/></button>
   </div>)}</div>
  </div>
