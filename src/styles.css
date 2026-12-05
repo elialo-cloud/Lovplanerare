@@ -1781,3 +1781,14 @@
   .timeline{height:420px}
   .timelineHeaderActions>span{display:none}
 }
+
+
+/* Touch dragging for phones and tablets */
+.activityTile,
+.timeBlock {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.activityTile { cursor: grab; }
+.timeBlock { cursor: grab; }
