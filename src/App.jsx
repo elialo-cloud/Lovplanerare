@@ -23,7 +23,7 @@ const mergeConcurrent=(base,local,remote)=>{
  if(sameValue(local,base))return remote
  if(sameValue(remote,base))return local
  if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(remote)){
-  if([...base,...local,...remote].every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id)){
+  const keyed=[...base,...local,...remote]\n  if(keyed.length&&keyed.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id)){
    const bm=new Map(base.map(x=>[x.id,x])),lm=new Map(local.map(x=>[x.id,x])),rm=new Map(remote.map(x=>[x.id,x]))
    const order=[...remote.map(x=>x.id),...local.map(x=>x.id).filter(id=>!rm.has(id))]
    return [...new Set(order)].flatMap(id=>{
@@ -113,7 +113,7 @@ useEffect(()=>{
     const localData={...dataRef.current,activeDay:activeIdRef.current}
     const currentName=planNameRef.current.trim()||'Nytt lov'
     const sameAsLocal=row.name===currentName&&JSON.stringify(row.data)===JSON.stringify(localData)
-    if(sameAsLocal){versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
+    if(sameAsLocal){baselineRef.current=normalizeStoredData(row.data,starter);versionRef.current=row.updated_at||null;dirtyRef.current=false;return}
     if(dirtyRef.current){
      const remoteData=normalizeStoredData(row.data,starter)
      const merged=mergeConcurrent(baselineRef.current||localData,localData,remoteData)
