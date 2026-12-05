@@ -1686,3 +1686,98 @@
 .copyDayMenu>button:disabled{opacity:.45;cursor:not-allowed}
 .copyDayMenu>button.copyNewDay{border:1px solid #dce7de;background:#f4f8f4;color:#426b4a}
 @media(max-width:780px){.copyDayControl{flex:1 1 auto}.copyDayButton{width:100%}.copyDayMenu{left:auto;right:0}}
+
+
+/* Mobilvy: staplad layout, stora tryckytor och ingen sidleds-scroll */
+@media (max-width:700px){
+  html,body,#root{width:100%;min-width:320px;overflow-x:hidden}
+  .app{display:flex;flex-direction:column;width:100%;min-height:100vh;overflow-x:hidden}
+  .topbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;height:auto;min-height:0;padding:12px}
+  .brand{font-size:18px;gap:9px}
+  .topRight{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
+  .cloudSaveStatus{grid-column:1/-1;display:block;white-space:normal;font-size:11px;line-height:1.3}
+  .cloudErrorText{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere}
+  .savedPlanSelect,.planNameInput{width:100%;max-width:none;min-width:0;height:42px;font-size:13px}
+  .newPlanButton,.logoutButton,.topRight .printButton{width:100%;height:42px;min-width:0;padding:8px;font-size:12px;justify-content:center;white-space:normal}
+  .dayTabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-bottom:1px solid #e4ebe5;border-radius:0;background:#fff}
+  .dayTabsLabel{flex:1 1 100%;font-size:13px}
+  .dayTabList{order:2;display:flex;flex:1 1 100%;width:100%;min-width:0;gap:7px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 7px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .dayTab,.dayTab.active{flex:0 0 auto;min-width:104px;min-height:48px;padding:7px 10px;border-radius:10px;scroll-snap-align:start}
+  .dayTab span{font-size:12px;line-height:1.2}
+  .dayTab small{font-size:10px}
+  .dayTabs .addDayButton,.dayTabs .resetDays,.copyDayControl{order:3;flex:1 1 calc(50% - 5px);width:auto;min-width:0}
+  .dayTabs .addDayButton,.dayTabs .resetDays,.copyDayButton{min-height:42px;justify-content:center;padding:8px 9px;font-size:11px}
+  .copyDayControl{display:flex}
+  .copyDayButton{width:100%}
+  .copyDayMenu{position:fixed;top:50%;left:50%;right:auto;transform:translate(-50%,-50%);width:calc(100vw - 28px);max-width:340px;z-index:1100;padding:16px;box-shadow:0 15px 50px #15251b40}
+  .workspace{display:block;width:100%;max-width:none;margin:0;padding:10px 10px 28px}
+  .mainColumn{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0}
+  .timelineCard{order:initial;width:100%;min-width:0;border-radius:13px}
+  .settingsStrip{display:flex;flex-direction:column;gap:10px;width:100%;margin:0;padding:11px}
+  .settingsStrip .pageTitle.compactPageTitle{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin:0!important;padding:0;border:0;background:transparent}
+  .settingsStrip .pageTitle.compactPageTitle .headingField{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .settingsStrip .pageTitle.compactPageTitle .headingField:first-child{grid-column:1/-1}
+  .settingsStrip .headingField>span{font-size:10px;color:#77877b;font-weight:900}
+  .settingsStrip .holidayTitleInput,.settingsStrip .dayHeadingInput,.settingsStrip .dayDateInput{width:100%;min-width:0;max-width:none;height:42px;min-height:42px;padding:8px 10px;border:1px solid #dce6dd;border-radius:9px;background:#fbfdfb;font-size:14px}
+  .settingsStrip .dayInfoBar{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:8px;width:100%;margin:0!important}
+  .settingsStrip .dayInfoCard,.settingsStrip .dayInfoCard:first-child,.settingsStrip .dayInfoCard:last-child{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;min-width:0;min-height:0;max-height:none;padding:9px;border:1px solid #e4ebe4;border-radius:10px;background:#fff}
+  .settingsStrip .dayInfoTitle{gap:6px;min-width:0}
+  .settingsStrip .dayInfoTitle h2,.settingsStrip .dayInfoCard:last-child .dayInfoTitle h2{font-size:11px;white-space:normal;line-height:1.2}
+  .settingsStrip .dayInfoIcon{width:25px;height:25px;font-size:14px;flex:none}
+  .settingsStrip .dayInfoCard .childrenInput{display:flex;align-items:center;gap:5px;margin:0}
+  .settingsStrip .dayInfoCard .childrenInput input{width:100%;height:42px;min-height:42px;padding:6px 8px;border:1px solid #dce6dd;border-radius:8px;background:#fbfdfb;font-size:18px;text-align:center}
+  .settingsStrip .dayInfoCard .childrenInput span{font-size:11px}
+  .settingsStrip .dayInfoCard .staffList{display:flex;flex-wrap:wrap;gap:5px;width:100%;min-width:0;max-height:none;margin:0;overflow:visible}
+  .settingsStrip .dayInfoCard .staffChip{max-width:100%;padding:5px 7px;font-size:11px}
+  .settingsStrip .dayInfoCard .staffChip span{overflow-wrap:anywhere}
+  .settingsStrip .dayInfoCard .addStaff{display:flex;flex:initial;width:100%;min-width:0;max-width:none;height:40px;margin:0;gap:5px}
+  .settingsStrip .dayInfoCard .addStaff input{flex:1 1 auto;width:0;min-width:0;height:40px;min-height:40px;padding:7px 9px;font-size:13px}
+  .settingsStrip .dayInfoCard .addStaff button{flex:none;width:40px;height:40px;min-height:40px}
+  .timelineHeader{height:auto;min-height:48px;padding:8px 10px;gap:7px}
+  .timelineHeader>div{font-size:13px;gap:6px;min-width:0}
+  .timelineHeaderActions{display:flex;align-items:center;gap:5px}
+  .timelineHeaderActions>span{font-size:10px;white-space:nowrap}
+  .redDayToggle{min-height:36px;padding:6px 7px;font-size:10px;white-space:normal}
+  .scheduleBody{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;padding:10px}
+  .timelineScroll{display:block;width:100%;min-width:0;min-height:0;height:auto;max-height:none;overflow-x:hidden;overflow-y:visible;padding:0}
+  .timeline{position:relative;width:100%;min-width:0;height:440px}
+  .hourLabels{width:42px}
+  .hourLabel{left:5px;font-size:10px}
+  .trackArea{left:42px;right:0}
+  .timeBlock{min-width:0;min-height:20px;padding:2px 4px;gap:3px;border-left-width:3px;border-radius:6px}
+  .blockEmoji{font-size:14px}
+  .blockText b{font-size:10px;line-height:1.05}
+  .blockText small{font-size:8px;line-height:1.1}
+  .blockGrip{display:none}
+  .shortBlock{padding:1px 3px}
+  .shortBlock .blockText b{font-size:9px;white-space:normal}
+  .emptyTimeline{left:42px}
+  .emptyTimeline b{font-size:14px}
+  .emptyTimeline small{font-size:11px;text-align:center;padding:0 8px}
+  .scheduleLibrary{display:block;width:100%;max-height:none;height:auto;overflow:visible;padding:11px 0 0;border:0;border-top:1px solid #edf1ed}
+  .scheduleLibrary .activityShelf{display:block;width:100%;padding:0;border:0;background:transparent;box-shadow:none}
+  .scheduleLibrary .libraryHeading{margin:0 0 9px;align-items:center}
+  .scheduleLibrary .libraryHeading h2{font-size:15px}
+  .scheduleLibrary .libraryHeading p{font-size:11px;line-height:1.3}
+  .scheduleLibrary .activityTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .scheduleLibrary .activityTile{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:start;gap:2px 7px;min-height:58px;padding:8px;border:1px solid #e4ebe4;border-radius:10px;text-align:left;touch-action:manipulation;cursor:pointer}
+  .scheduleLibrary .tileEmoji{grid-row:1/3;align-self:center;justify-self:center;font-size:22px}
+  .scheduleLibrary .activityTile b{font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+  .scheduleLibrary .activityTile small{font-size:10px;margin:0}
+  .scheduleLibrary .addActivityButton{min-height:44px;margin-top:9px;padding:10px;font-size:12px}
+  .newActivityForm{display:flex;gap:6px}
+  .newActivityForm input{min-height:42px;font-size:14px}
+  .newActivityForm button{min-width:42px}
+  .activityModalBackdrop{padding:10px;align-items:end}
+  .activityModal{width:100%;max-height:88dvh;border-radius:18px 18px 12px 12px;padding:18px}
+  .activityModal label{font-size:13px}
+  .activityModal input,.activityModal select{min-height:46px;font-size:16px}
+  .activityModalActions button{min-height:48px}
+  .sideColumn{display:none}
+}
+@media (max-width:380px){
+  .settingsStrip .dayInfoBar{grid-template-columns:1fr}
+  .scheduleLibrary .activityTiles{grid-template-columns:1fr 1fr}
+  .timeline{height:420px}
+  .timelineHeaderActions>span{display:none}
+}
