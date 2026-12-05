@@ -1822,3 +1822,16 @@
 @media(max-width:700px){
  .timeBlock:not(.shortBlock) .blockStaff{display:block}
 }
+
+
+/* Compact day tabs with a separate edit control. */
+.dayTabItem{display:flex;align-items:stretch;gap:3px;flex:0 0 auto;min-width:0}
+.dayTabItem .dayTab{min-width:104px}
+.editDayTabButton{display:flex;align-items:center;justify-content:center;align-self:stretch;width:30px;flex:0 0 30px;border:1px solid #e2e9e3;border-radius:9px;background:#fff;color:#718176;cursor:pointer;padding:0}
+.editDayTabButton:hover{background:#e8f4e9;color:#28633b;border-color:#78ad81}
+.dayTabItem:has(.dayTab.active) .editDayTabButton{border-color:#b9d5bd;color:#28633b}
+@media(max-width:700px){
+ .dayTabItem .dayTab{min-width:94px;padding:8px 10px}
+ .dayTabItem .dayTab.active{padding:7px 9px}
+ .editDayTabButton{width:28px;flex-basis:28px}
+}
