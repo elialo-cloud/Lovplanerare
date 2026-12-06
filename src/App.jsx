@@ -270,7 +270,7 @@ const addOwnActivity=()=>{const title=newActivity.trim();if(!title)return;setDat
 const removeLibraryActivity=(item)=>{if(!item?.id)return;dirtyRef.current=true;setData(current=>({...current,library:(current.library||[]).filter(x=>String(x.id)!==String(item.id))}));setCloudStatus('Aktiviteten tas bort från listan…')}
 const previewHoliday=()=>{
  const days=data.days||[];if(!days.length)return;
- const timeW=105,dayW=360,row=54,gridHeight=11*row,weekHeight=145+gridHeight+35;
+ const timeW=105,dayW=360,row=94,gridHeight=11*row,weekHeight=1218,pageHeight=1368;
  const groups=[],groupByKey=new Map();
  days.forEach((d,index)=>{
   let key,slot;
@@ -294,8 +294,8 @@ const previewHoliday=()=>{
   if(slot>=0)group.slots[slot]={day:d,index};
  });
  groups.sort((a,b)=>a.firstIndex-b.firstIndex);
- const width=timeW+5*dayW+30,height=125+groups.length*weekHeight+25;
- const scale=Math.min(2.5,12000/width,12000/height);
+ const width=timeW+5*dayW+30,height=groups.length*pageHeight;
+ const scale=Math.min(1754/width,12000/height);
  const canvas=document.createElement('canvas');
  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
  const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);
@@ -303,10 +303,11 @@ const previewHoliday=()=>{
  const borders={peach:'#e89b63',green:'#69a978',blue:'#7199d4',yellow:'#d8b94f',purple:'#9c80d2',pink:'#d78ca7'};
  ctx.fillStyle='#f5f8f5';ctx.fillRect(0,0,width,height);
  const holidayName=planName.trim()||'Lovplanering';
- ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(holidayName,35,52,Math.max(100,width-70));
- ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · '+groups.length+' veckor',37,83);
  groups.forEach((group,weekIndex)=>{
-  const weekTop=115+weekIndex*weekHeight;
+  const pageTop=weekIndex*pageHeight;
+  ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(holidayName,35,pageTop+48,Math.max(100,width-70));
+  ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · '+groups.length+' veckor · '+(weekIndex+1)+'/'+groups.length,37,pageTop+80);
+  const weekTop=pageTop+105;
   const gridTop=weekTop+145;
   const weekDate=group.key.startsWith('utan-datum-')?null:new Date(group.key+'T12:00:00Z');
   const weekNumber=weekDate?dayWeekNumber(group.key):null;
