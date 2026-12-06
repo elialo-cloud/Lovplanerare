@@ -2281,3 +2281,18 @@
 .activityShelf .activityTileDelete{position:absolute;top:5px;right:5px;z-index:5;width:25px;height:25px;display:grid;place-items:center;padding:0;border:1px solid #e8d8d5;border-radius:7px;background:#fff;color:#b24c3e;cursor:pointer;opacity:.82}
 .activityShelf .activityTileDelete:hover{background:#fff0ed;opacity:1}
 .activityShelf .activityTileDelete:active{transform:scale(.94)}
+
+
+/* Compact emoji picker in the activity editor */
+.activityModal .emojiPickerField{gap:5px;margin:7px 0;font-size:12px}
+.activityModal .emojiPickerField>input{min-height:36px;padding:7px 10px;font-size:13px}
+.activityModal .emojiPickerResults{max-height:112px;gap:7px;padding:1px;overflow-y:auto}
+.activityModal .emojiGroup{gap:4px}
+.activityModal .emojiGroup>b{font-size:10px}
+.activityModal .emojiPickerGrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.activityModal .emojiChoice{min-height:29px;padding:1px;border-radius:6px;font-size:17px}
+@media(max-width:520px){
+ .activityModal .emojiPickerResults{max-height:96px}
+ .activityModal .emojiPickerGrid{grid-template-columns:repeat(9,minmax(0,1fr))}
+ .activityModal .emojiChoice{min-height:28px;font-size:16px}
+}
