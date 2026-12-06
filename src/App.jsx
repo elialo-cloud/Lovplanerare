@@ -357,7 +357,7 @@ const previewHoliday=()=>{
     if(showEmoji){ctx.font='16px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(a.emoji||'⭐',x+8,titleY);}
     ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.textBaseline='alphabetic';ctx.fillText(a.title,titleX,titleY,titleWidth);
     ctx.fillStyle='#52665a';ctx.font=isCompact?'800 9px Nunito,Arial':'700 12px Nunito,Arial';
-    const timingLabel=isCompact?a.duration+' min:':clock(a.start)+'–'+clock(a.start+a.duration)+' · '+a.duration+' min';
+    const timingLabel=isCompact?a.duration+' min':clock(a.start)+'–'+clock(a.start+a.duration)+' · '+a.duration+' min';
     const timingY=isCompact?y+28:y+Math.min(bh-5,39);
     ctx.fillText(timingLabel,x+8,timingY,Math.max(25,bw-16));
     const assigned=assignedStaff(a.staff);
