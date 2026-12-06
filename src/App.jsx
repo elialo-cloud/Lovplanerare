@@ -267,75 +267,105 @@ const updateSelected=patch=>{if(!selectedId)return;dirtyRef.current=true;setData
 const deleteSelectedActivity=(activityId=selectedId)=>{if(!activityId)return;dirtyRef.current=true;setData(current=>({...current,days:current.days.map(x=>({...x,activities:(x.activities||[]).filter(a=>String(a.id)!==String(activityId))}))}));setSelectedId(null);setEmojiSearch('');setCloudStatus('Aktiviteten tas bort…')}
 const addStaff=()=>{const name=newStaff.trim();if(!name||!day)return;const key=name.toLocaleLowerCase('sv-SE');setData(d=>({...d,days:d.days.map(x=>{const exists=(x.staff||[]).some(existing=>existing.toLocaleLowerCase('sv-SE')===key);return exists?x:{...x,staff:[...(x.staff||[]),name]}})}));setNewStaff('')}
 const addOwnActivity=()=>{const title=newActivity.trim();if(!title)return;setData(d=>({...d,library:[...d.library,{id:uid(),title,emoji:'⭐',color:'purple',duration:60}]}));setNewActivity('');setShowAddActivity(false)}
-const removeLibraryActivity=(item)=>{if(!item?.id)return;if(!window.confirm('Ta bort "'+item.title+'" från aktivitetslistan? Block som redan ligger i schemat påverkas inte.'))return;setData(d=>({...d,library:(d.library||[]).filter(x=>String(x.id)!==String(item.id))}));setCloudStatus('Aktiviteten tas bort från listan…')}
+const removeLibraryActivity=(item)=>{if(!item?.id)return;dirtyRef.current=true;setData(current=>({...current,library:(current.library||[]).filter(x=>String(x.id)!==String(item.id))}));setCloudStatus('Aktiviteten tas bort från listan…')}
 const previewHoliday=()=>{
  const days=data.days||[];if(!days.length)return;
- const timeW=105,dayW=360,row=54,top=210,width=timeW+days.length*dayW+30,height=top+11*row+65;
- const scale=Math.min(3,12000/width);const canvas=document.createElement('canvas');canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+ const timeW=105,dayW=360,row=54,gridHeight=11*row,weekHeight=145+gridHeight+35;
+ const groups=[],groupByKey=new Map();
+ days.forEach((d,index)=>{
+  let key,slot;
+  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(d.date||'')){
+   const date=new Date(d.date+'T12:00:00Z');
+   const weekday=date.getUTCDay();
+   const monday=new Date(date);
+   monday.setUTCDate(date.getUTCDate()-((weekday+6)%7));
+   key=monday.toISOString().slice(0,10);
+   slot=weekday===0?6:weekday-1;
+  }else{
+   key='utan-datum-'+Math.floor(index/5);
+   slot=index%5;
+  }
+  let group=groupByKey.get(key);
+  if(!group){
+   group={key,firstIndex:index,slots:Array(5).fill(null)};
+   groupByKey.set(key,group);groups.push(group);
+  }
+  if(slot>4||group.slots[slot])slot=group.slots.findIndex(value=>!value);
+  if(slot>=0)group.slots[slot]={day:d,index};
+ });
+ groups.sort((a,b)=>a.firstIndex-b.firstIndex);
+ const width=timeW+5*dayW+30,height=125+groups.length*weekHeight+25;
+ const scale=Math.min(2.5,12000/width,12000/height);
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
  const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);
  const colors={peach:'#fff0e4',green:'#e8f5e9',blue:'#e9f2ff',yellow:'#fff7d9',purple:'#f1ebff',pink:'#ffedf3'};
  const borders={peach:'#e89b63',green:'#69a978',blue:'#7199d4',yellow:'#d8b94f',purple:'#9c80d2',pink:'#d78ca7'};
  ctx.fillStyle='#f5f8f5';ctx.fillRect(0,0,width,height);
  const holidayName=planName.trim()||'Lovplanering';
  ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(holidayName,35,52,Math.max(100,width-70));
- ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · Alla dagar visas bredvid varandra',37,83);
- days.forEach((d,index)=>{
-  const x=timeW+index*dayW;
-  ctx.fillStyle=d.redDay?'#fff0f0':'#fff';ctx.fillRect(x,100,dayW-5,top-100);
-  if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x,100,dayW-5,top-100);}
-  ctx.fillStyle='#263c2e';ctx.font='900 22px Nunito,Arial';ctx.fillText((index+1)+'. '+dayDisplayName(d,index),x+12,130,dayW-25);
-  ctx.fillStyle='#647568';ctx.font='800 13px Nunito,Arial';ctx.fillText('v. '+(dayWeekNumber(d.date)??'–')+' · '+dayDateLabel(d.date),x+12,151,dayW-25);
-  ctx.font='700 13px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,170,dayW-25);
-  ctx.fillText('Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),x+12,189,dayW-25);
-  if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){const holiday=getSwedishCalendarInfo(d.date).holidayName||'RÖD DAG';ctx.fillStyle='#a52e2e';ctx.font='900 14px Nunito,Arial';ctx.fillText(holiday.toLocaleUpperCase('sv-SE'),x+12,207);}
- });
- const gridTop=top;
- ctx.fillStyle='#fff';ctx.fillRect(timeW,gridTop,days.length*dayW,11*row);
- days.forEach((d,index)=>{if(d.redDay||getSwedishCalendarInfo(d.date).isRedDay){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(timeW+index*dayW,gridTop,dayW,11*row);}});
- for(let i=0;i<=11;i++){
-  const y=gridTop+i*row;ctx.strokeStyle='#dfe8e0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(timeW,y);ctx.lineTo(timeW+days.length*dayW,y);ctx.stroke();
-  if(i<11){ctx.fillStyle='#738278';ctx.font='700 15px Nunito,Arial';ctx.fillText(clock(START+i*60),22,y+5);}
- }
- for(let i=0;i<=days.length;i++){
-  const x=timeW+i*dayW;ctx.strokeStyle='#dfe8e0';ctx.beginPath();ctx.moveTo(x,100);ctx.lineTo(x,gridTop+11*row);ctx.stroke();
- }
- days.forEach((d,index)=>{
-  const dayX=timeW+index*dayW;
-  placement(d.activities||[]).forEach(a=>{
-   const x=dayX+(a.col/a.total)*dayW+5,y=gridTop+((a.start-START)/60)*row+3,bw=dayW/a.total-10,bh=Math.max(32,(a.duration/60)*row-6);
-   ctx.fillStyle=colors[a.color]||'#e8f5e9';ctx.strokeStyle=borders[a.color]||'#69a978';ctx.lineWidth=2;
-   ctx.beginPath();ctx.roundRect(x,y,bw,bh,9);ctx.fill();ctx.stroke();
-   // Draw emoji and label separately: canvas measures emoji glyphs inconsistently.
-   const showEmoji=bw>=105;
-   const titleX=x+(showEmoji?31:8);
-   const titleWidth=Math.max(12,bw-(showEmoji?39:16));
-   const isCompact=bh<44;
-   const titleY=y+(isCompact?16:20);
-   if(showEmoji){
-    ctx.font='16px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
-    ctx.textBaseline='alphabetic';
-    ctx.fillText(a.emoji||'⭐',x+8,titleY);
+ ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · '+groups.length+' veckor',37,83);
+ groups.forEach((group,weekIndex)=>{
+  const weekTop=115+weekIndex*weekHeight;
+  const gridTop=weekTop+145;
+  const weekDate=group.key.startsWith('utan-datum-')?null:new Date(group.key+'T12:00:00Z');
+  const weekNumber=weekDate?dayWeekNumber(group.key):null;
+  const weekLabel=weekNumber?'VECKA '+weekNumber+' · '+weekDate.getUTCFullYear():'VECKA '+(weekIndex+1);
+  ctx.fillStyle='#e8f0e9';ctx.beginPath();ctx.roundRect(15,weekTop,width-30,weekHeight-12,13);ctx.fill();
+  ctx.fillStyle='#315b3b';ctx.font='900 19px Nunito,Arial';ctx.fillText(weekLabel,28,weekTop+25);
+  group.slots.forEach((entry,slot)=>{
+   const x=timeW+slot*dayW;
+   ctx.fillStyle=entry?(entry.day.redDay||getSwedishCalendarInfo(entry.day.date).isRedDay?'#fff0f0':'#fff'):'#f8faf8';
+   ctx.fillRect(x,weekTop+36,dayW-5,100);
+   if(entry){
+    const d=entry.day,index=entry.index;
+    const red=d.redDay||getSwedishCalendarInfo(d.date).isRedDay;
+    if(red){ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x,weekTop+36,dayW-5,100);}
+    ctx.fillStyle='#263c2e';ctx.font='900 20px Nunito,Arial';ctx.fillText(dayDisplayName(d,index),x+12,weekTop+61,dayW-25);
+    ctx.fillStyle='#647568';ctx.font='800 12px Nunito,Arial';ctx.fillText((d.date?dayDateLabel(d.date):'')+' · v. '+(dayWeekNumber(d.date)??'–'),x+12,weekTop+82,dayW-25);
+    ctx.font='700 12px Nunito,Arial';ctx.fillText('Barn: '+(Number(d.children)||0),x+12,weekTop+101,dayW-25);
+    ctx.fillText('Personal: '+((d.staff||[]).join(', ')||'Ej angiven'),x+12,weekTop+119,dayW-25);
+    if(red){const holiday=getSwedishCalendarInfo(d.date).holidayName||'RÖD DAG';ctx.fillStyle='#a52e2e';ctx.font='900 11px Nunito,Arial';ctx.fillText(holiday.toLocaleUpperCase('sv-SE'),x+12,weekTop+132,dayW-25);}
+   }else{
+    ctx.fillStyle='#a0aca2';ctx.font='800 14px Nunito,Arial';ctx.fillText(['MÅNDAG','TISDAG','ONSDAG','TORSDAG','FREDAG'][slot],x+12,weekTop+66);
+    ctx.font='12px Nunito,Arial';ctx.fillText('Ingen planerad dag',x+12,weekTop+88);
    }
-   ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.textBaseline='alphabetic';
-   ctx.fillText(a.title,titleX,titleY,titleWidth);
-
-   // Always show the duration, including for short 15/30/45-minute blocks.
-   ctx.fillStyle='#52665a';
-   ctx.font=isCompact?'800 9px Nunito,Arial':'700 12px Nunito,Arial';
-   const timingLabel=isCompact
-    ? a.duration+' min'
-    : clock(a.start)+'–'+clock(a.start+a.duration)+' · '+a.duration+' min';
-   const timingY=isCompact?y+28:y+Math.min(bh-5,39);
-   ctx.fillText(timingLabel,x+8,timingY,Math.max(25,bw-16));
-
-   const assigned=assignedStaff(a.staff);
-   if(assigned.length&&bh>=42){
-    ctx.fillStyle='#405f49';
-    const staffText='Ansvarig: '+assigned.join(', ');
-    const staffFont=Math.max(8,Math.min(11,bw/24));
-    ctx.font='800 '+staffFont+'px Nunito,Arial';
-    ctx.fillText(staffText,x+8,y+Math.min(bh-5,Math.max(30,bh-7)),Math.max(25,bw-16));
+  });
+  ctx.fillStyle='#fff';ctx.fillRect(timeW,gridTop,5*dayW,gridHeight);
+  group.slots.forEach((entry,slot)=>{
+   const x=timeW+slot*dayW;
+   if(entry&&(entry.day.redDay||getSwedishCalendarInfo(entry.day.date).isRedDay)){
+    ctx.fillStyle='rgba(220,55,55,.10)';ctx.fillRect(x,gridTop,dayW,gridHeight);
    }
+  });
+  for(let i=0;i<=11;i++){
+   const y=gridTop+i*row;ctx.strokeStyle='#dfe8e0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(timeW,y);ctx.lineTo(timeW+5*dayW,y);ctx.stroke();
+   if(i<11){ctx.fillStyle='#738278';ctx.font='700 14px Nunito,Arial';ctx.fillText(clock(START+i*60),22,y+5);}
+  }
+  for(let i=0;i<=5;i++){
+   const x=timeW+i*dayW;ctx.strokeStyle='#dfe8e0';ctx.beginPath();ctx.moveTo(x,weekTop+36);ctx.lineTo(x,gridTop+gridHeight);ctx.stroke();
+  }
+  group.slots.forEach((entry,slot)=>{
+   if(!entry)return;
+   const dayX=timeW+slot*dayW;
+   placement(entry.day.activities||[]).forEach(a=>{
+    const x=dayX+(a.col/a.total)*dayW+5,y=gridTop+((a.start-START)/60)*row+3,bw=dayW/a.total-10,bh=Math.max(32,(a.duration/60)*row-6);
+    ctx.fillStyle=colors[a.color]||'#e8f5e9';ctx.strokeStyle=borders[a.color]||'#69a978';ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,y,bw,bh,9);ctx.fill();ctx.stroke();
+    const showEmoji=bw>=105,titleX=x+(showEmoji?31:8),titleWidth=Math.max(12,bw-(showEmoji?39:16));
+    const isCompact=bh<44,titleY=y+(isCompact?16:20);
+    if(showEmoji){ctx.font='16px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(a.emoji||'⭐',x+8,titleY);}
+    ctx.fillStyle='#263c2e';ctx.font='900 15px Nunito,Arial';ctx.textBaseline='alphabetic';ctx.fillText(a.title,titleX,titleY,titleWidth);
+    ctx.fillStyle='#52665a';ctx.font=isCompact?'800 9px Nunito,Arial':'700 12px Nunito,Arial';
+    const timingLabel=isCompact?a.duration+' min:':clock(a.start)+'–'+clock(a.start+a.duration)+' · '+a.duration+' min';
+    const timingY=isCompact?y+28:y+Math.min(bh-5,39);
+    ctx.fillText(timingLabel,x+8,timingY,Math.max(25,bw-16));
+    const assigned=assignedStaff(a.staff);
+    if(assigned.length&&bh>=42){
+     ctx.fillStyle='#405f49';ctx.font='800 '+Math.max(8,Math.min(11,bw/24))+'px Nunito,Arial';
+     ctx.fillText('Ansvarig: '+assigned.join(', '),x+8,y+Math.min(bh-5,Math.max(30,bh-7)),Math.max(25,bw-16));
+    }
+   });
   });
  });
  setImageFilename(holidayName.toLowerCase().replace(/[^a-z0-9åäö-]+/g,'-').replace(/^-|-$/g,'')+'.png');
