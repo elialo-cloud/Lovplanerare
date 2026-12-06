@@ -2296,3 +2296,18 @@
  .activityModal .emojiPickerGrid{grid-template-columns:repeat(9,minmax(0,1fr))}
  .activityModal .emojiChoice{min-height:28px;font-size:16px}
 }
+
+
+/* Keep emoji picker compact in height without shrinking the controls */
+.activityModal .emojiPickerField{gap:6px;margin:9px 0;font-size:13px}
+.activityModal .emojiPickerField>input{min-height:42px;padding:9px 12px;font-size:14px}
+.activityModal .emojiPickerResults{max-height:118px;gap:7px;padding:2px;overflow-y:auto}
+.activityModal .emojiGroup{gap:5px}
+.activityModal .emojiGroup>b{font-size:11px}
+.activityModal .emojiPickerGrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.activityModal .emojiChoice{min-height:36px;padding:2px;border-radius:8px;font-size:21px}
+@media(max-width:520px){
+ .activityModal .emojiPickerResults{max-height:108px}
+ .activityModal .emojiPickerGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ .activityModal .emojiChoice{min-height:35px;font-size:20px}
+}
