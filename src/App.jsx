@@ -81,7 +81,7 @@ const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useStat
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[emojiSearch,setEmojiSearch]=useState(''),[showAddActivity,setShowAddActivity]=useState(false),[imagePreview,setImagePreview]=useState(''),[imageFilename,setImageFilename]=useState('lovplanering.png')
 const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=useState(false),[copyTargetId,setCopyTargetId]=useState(''),[showEditDay,setShowEditDay]=useState(false),[editDayLabel,setEditDayLabel]=useState(''),[editDayDate,setEditDayDate]=useState(''),[editDayId,setEditDayId]=useState(null)
 const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
-const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false)
+const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false),realtimeConnectedRef=useRef(false)
 const activePlanIdRef=useRef(activePlanId),dataRef=useRef(data),activeIdRef=useRef(activeId),planNameRef=useRef(planName)
 activePlanIdRef.current=activePlanId;dataRef.current=data;activeIdRef.current=activeId;planNameRef.current=planName
 const touchDragRef=useRef(null),suppressClickRef=useRef(false),trackAreaRef=useRef(null),baselineRef=useRef(null)
@@ -169,10 +169,11 @@ useEffect(()=>{
    }
   })
   .subscribe(status=>{
-   if(status==='SUBSCRIBED'){setCloudStatus('Live – sparas i molnet');setCloudError('')}
+   if(status==='SUBSCRIBED'){realtimeConnectedRef.current=true;setCloudStatus('Live – sparas i molnet');setCloudError('')}
    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+    realtimeConnectedRef.current=false
     setCloudStatus('Live-anslutning misslyckades')
-    setCloudError('Realtime: '+status+'. Kontrollera Supabase-anslutningen.')
+    setCloudError('Realtime: '+status+'. Reservsynk kontrollerar var femte sekund.')
    }
   })
  return ()=>{supabase.removeChannel(channel)}
@@ -181,15 +182,15 @@ useEffect(()=>{
  if(!cloudReady||!activePlanId)return
  let stopped=false,inFlight=false
  const checkForUpdates=async()=>{
-  if(stopped||inFlight||savingRef.current)return
+  if(stopped||inFlight||savingRef.current||realtimeConnectedRef.current)return
   const id=activePlanIdRef.current
   if(!id)return
   inFlight=true
   try{
    const {data:row,error}=await supabase.from('saved_plans').select('id,name,data,updated_at').eq('id',id).maybeSingle()
    if(error||!row||stopped)return
-   setPlans(current=>current.map(p=>p.id===row.id?{...p,...row}:p))
    if(row.updated_at===versionRef.current)return
+   setPlans(current=>current.map(p=>p.id===row.id?{...p,...row}:p))
    if(row.id!==activePlanIdRef.current)return
    const localData=sharedPlanData(dataRef.current)
    const currentName=planNameRef.current.trim()||'Nytt lov'
@@ -222,7 +223,7 @@ useEffect(()=>{
   }finally{inFlight=false}
  }
  checkForUpdates()
- const timer=setInterval(checkForUpdates,500)
+ const timer=setInterval(checkForUpdates,5000)
  return ()=>{stopped=true;clearInterval(timer)}
 },[cloudReady,activePlanId])
 useEffect(()=>{try{localStorage.setItem('lovplanerare-simple-v1',JSON.stringify({...data,activeDay:activeId}));setStorageError(false)}catch{setStorageError(true)}},[data,activeId])
