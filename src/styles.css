@@ -2311,3 +2311,27 @@
  .activityModal .emojiPickerGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
  .activityModal .emojiChoice{min-height:35px;font-size:20px}
 }
+
+
+/* Per-day delete control, alongside the edit button. */
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton{
+  display:flex!important;
+  flex:0 0 32px!important;
+  width:32px!important;
+  min-width:32px!important;
+  max-width:32px!important;
+  min-height:60px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:stretch!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:1px solid #f0d8d4!important;
+  border-radius:9px!important;
+  background:#fff7f5!important;
+  color:#b65a4e!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton:hover:not(:disabled){background:#ffebe7!important}
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton:disabled{opacity:.35!important;cursor:not-allowed!important}
+@media(max-width:600px){.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton{min-height:58px!important}}
