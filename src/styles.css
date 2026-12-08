@@ -2408,3 +2408,21 @@
 .emojiSuggestion .rejectEmojiSuggestion:hover{background:#f7dfdc;color:#a33d32}
 .emojiSuggestion.acceptedEmoji{border-color:#cfe4d2;background:#f1f8f2}
 @media(max-width:520px){.newActivityInputRow{flex-wrap:wrap}.newActivityInputRow input{flex:1 1 100%}}
+
+
+/* Schedule checks and reversible editing controls */
+.scheduleTools{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;border-bottom:1px solid #e8eee8;background:#fbfdfb}
+.undoControls{display:flex;flex:0 0 auto;gap:6px}
+.undoControls button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 10px;border:1px solid #dce6dd;border-radius:9px;background:#fff;color:#405b46;font-size:12px;font-weight:800;cursor:pointer}
+.undoControls button:hover:not(:disabled){background:#eff7f0;border-color:#bdd4c0}
+.undoControls button:disabled{opacity:.38;cursor:not-allowed}
+.scheduleWarnings{display:flex;flex:1 1 auto;flex-direction:column;gap:6px;min-width:0;color:#526b57;font-size:12px}
+.scheduleWarnings.hasWarnings{color:#755b26}
+.scheduleWarningsHeading,.scheduleAllClear{display:flex;align-items:center;gap:6px;min-height:30px;font-weight:800}
+.scheduleWarningsHeading svg{color:#b17b25;flex:none}
+.scheduleAllClear svg{color:#39834c;flex:none}
+.scheduleWarningList{display:flex;flex-wrap:wrap;gap:6px}
+.scheduleWarningList button{display:flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid #eadfbe;border-radius:8px;background:#fffdf7;color:#66552e;font-size:11px;text-align:left;cursor:pointer}
+.scheduleWarningList button:hover{border-color:#d6bd7e;background:#fff8e7}
+.scheduleWarningList button span{flex:none;padding:2px 5px;border-radius:5px;background:#f4ebd2;font-size:10px;font-weight:900}
+@media(max-width:650px){.scheduleTools{flex-direction:column;gap:7px;padding:9px 10px}.undoControls{width:100%}.undoControls button{flex:1}.scheduleWarningList{flex-direction:column}.scheduleWarningList button{width:100%}}
