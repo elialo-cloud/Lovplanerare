@@ -2388,3 +2388,16 @@
     max-height:30px!important;
   }
 }
+
+
+/* Emoji suggestion controls for new activity templates. */
+.newActivityForm{display:block!important}
+.newActivityInputRow{display:flex;align-items:center;gap:6px;min-width:0}
+.newActivityInputRow input{flex:1 1 auto;min-width:80px}
+.newActivityInputRow>button{flex:0 0 40px;width:40px;min-width:40px;min-height:42px}
+.newActivityInputRow>.suggestEmojiButton{flex:0 0 auto;width:auto;min-width:0;padding:0 10px;background:#f0f6f1;color:#3e704b;border:1px solid #d5e4d7;font-size:12px;font-weight:800;white-space:nowrap}
+.newActivityInputRow>.suggestEmojiButton:disabled{opacity:.45;cursor:not-allowed}
+.emojiSuggestion{display:flex;align-items:center;gap:9px;margin-top:8px;padding:8px 10px;border:1px solid #dce9dd;border-radius:10px;background:#f7fbf7;color:#526b57;font-size:12px;font-weight:800}
+.emojiSuggestionIcon{font-size:23px;line-height:1}
+.emojiSuggestion button{width:auto;min-height:30px;margin-left:auto;padding:5px 12px;border:0;border-radius:8px;background:#397b4c;color:white;font-size:12px;font-weight:900}
+@media(max-width:520px){.newActivityInputRow{flex-wrap:wrap}.newActivityInputRow input{flex:1 1 100%}.newActivityInputRow>.suggestEmojiButton{flex:1 1 auto}}
