@@ -2532,3 +2532,21 @@
     font-weight:900;
   }
 }
+
+
+
+/* Drag feedback: a floating copy follows the finger, while the source stays visible. */
+.dragGhost{
+ position:fixed;z-index:2000;display:flex;align-items:center;gap:9px;
+ max-width:min(260px,72vw);min-width:145px;padding:10px 13px;
+ border:2px solid #6fa77a;border-radius:13px;
+ background:rgba(255,255,255,.97);color:#294632;
+ box-shadow:0 12px 32px rgba(20,55,29,.25),0 3px 8px rgba(20,55,29,.12);
+ pointer-events:none;transform:translate(-50%,-115%) scale(1.04);
+ animation:dragGhostIn .12s ease-out;
+}
+.dragGhostEmoji{font-size:26px;line-height:1}
+.dragGhostText{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dragGhostText b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.dragGhostText small{font-size:10px;color:#718174;font-weight:800}
+@keyframes dragGhostIn{from{opacity:.5;transform:translate(-50%,-105%) scale(.92)}to{opacity:1;transform:translate(-50%,-115%) scale(1.04)}}
