@@ -2535,18 +2535,17 @@
 
 
 
-/* Drag feedback: a floating copy follows the finger, while the source stays visible. */
+/* Drag feedback: show the actual activity block under the finger, simply faded. */
+.drag-source{opacity:.22!important;filter:saturate(.7)}
 .dragGhost{
  position:fixed;z-index:2000;display:flex;align-items:center;gap:9px;
- max-width:min(260px,72vw);min-width:145px;padding:10px 13px;
- border:2px solid #6fa77a;border-radius:13px;
- background:rgba(255,255,255,.97);color:#294632;
- box-shadow:0 12px 32px rgba(20,55,29,.25),0 3px 8px rgba(20,55,29,.12);
- pointer-events:none;transform:translate(-50%,-115%) scale(1.04);
- animation:dragGhostIn .12s ease-out;
+ width:min(220px,72vw);min-height:54px;padding:8px 11px;
+ border:1px solid;border-left-width:6px;border-radius:12px;
+ box-shadow:0 6px 18px rgba(20,55,29,.16);
+ pointer-events:none;opacity:.72;transform:translate(-50%,-55%);
+ user-select:none;
 }
-.dragGhostEmoji{font-size:26px;line-height:1}
-.dragGhostText{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dragGhostEmoji{font-size:25px;line-height:1;flex:none}
+.dragGhostText{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dragGhostText b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
-.dragGhostText small{font-size:10px;color:#718174;font-weight:800}
-@keyframes dragGhostIn{from{opacity:.5;transform:translate(-50%,-105%) scale(.92)}to{opacity:1;transform:translate(-50%,-115%) scale(1.04)}}
+.dragGhostText small{font-size:10px;color:#52665a;font-weight:800}
