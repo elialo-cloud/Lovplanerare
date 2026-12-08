@@ -108,10 +108,62 @@ const activePlanIdRef=useRef(activePlanId),dataRef=useRef(data),activeIdRef=useR
 activePlanIdRef.current=activePlanId;dataRef.current=data;activeIdRef.current=activeId;planNameRef.current=planName
 const touchDragRef=useRef(null),suppressClickRef=useRef(false),trackAreaRef=useRef(null),baselineRef=useRef(null)
 useEffect(()=>{
- const move=e=>{const drag=touchDragRef.current;if(!drag)return;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)drag.moved=true;const el=trackAreaRef.current;if(!el)return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){setHoverMinute(null);return}setHoverMinute(snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60))}
- const up=e=>{const drag=touchDragRef.current;if(!drag)return;const el=trackAreaRef.current;const r=el?.getBoundingClientRect();let didDrop=false;if(drag.moved&&r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){didDrop=true;const minute=snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60);if(drag.type==='library'){const item=dataRef.current.library.find(x=>x.id===drag.id);if(item){const times=fitActivityTime(minute,item.duration||60);const a={id:uid(),libraryId:item.id,title:item.title,emoji:item.emoji||'⭐',color:item.color||'green',...times,staff:[]};setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:[...x.activities,a]}:x)}))}}else if(drag.type==='move'){setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:x.activities.map(a=>a.id===drag.id?{...a,...fitActivityTime(minute,a.duration)}:a)}:x)}))}}touchDragRef.current=null;if(didDrop){suppressClickRef.current=true;window.setTimeout(()=>{suppressClickRef.current=false},350)}setDragging(false);setHoverMinute(null)}
- window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)
- return ()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)}
+ let lastPoint=null,raf=0;
+ const finish=(e,cancelled=false)=>{
+  const drag=touchDragRef.current;if(!drag)return;
+  const el=trackAreaRef.current,r=el?.getBoundingClientRect();
+  const inside=!!(r&&e&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+  let handled=false;
+  if(!cancelled){
+   if(drag.moved&&inside){
+    const minute=snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60);
+    if(drag.type==='library'){
+     const item=dataRef.current.library.find(x=>x.id===drag.id);
+     if(item){const times=fitActivityTime(minute,item.duration||60);const a={id:uid(),libraryId:item.id,title:item.title,emoji:item.emoji||'⭐',color:item.color||'green',...times,staff:[]};setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:[...x.activities,a]}:x)}));handled=true}
+    }else if(drag.type==='move'){
+     setData(d=>({...d,days:d.days.map(x=>x.id===activeIdRef.current?{...x,activities:x.activities.map(a=>a.id===drag.id?{...a,...fitActivityTime(minute,a.duration)}:a)}:x)}));handled=true;
+    }
+   }else if(!drag.moved){
+    if(drag.type==='library'){
+     const item=dataRef.current.library.find(x=>x.id===drag.id);
+     const currentDay=dataRef.current.days.find(x=>x.id===activeIdRef.current);
+     if(item){addActivity(item,currentDay?.activities.length?Math.max(...currentDay.activities.map(a=>a.start+a.duration)):START);handled=true}
+    }else if(drag.type==='move'){setSelectedId(drag.id);handled=true}
+   }
+  }
+  touchDragRef.current=null;lastPoint=null;
+  if(raf)cancelAnimationFrame(raf);raf=0;
+  if(handled){suppressClickRef.current=true;window.setTimeout(()=>{suppressClickRef.current=false},400)}
+  setDragging(false);setHoverMinute(null);
+ };
+ const autoScroll=()=>{
+  raf=0;const drag=touchDragRef.current,p=lastPoint;if(!drag||!p)return;
+  const edge=88;let delta=0;
+  if(p.y<edge)delta=-Math.max(5,Math.round((edge-p.y)*.22));
+  else if(p.y>window.innerHeight-edge)delta=Math.max(5,Math.round((p.y-(window.innerHeight-edge))*.22));
+  if(delta){window.scrollBy(0,delta);raf=requestAnimationFrame(autoScroll)}
+ };
+ const move=e=>{
+  const drag=touchDragRef.current;if(!drag)return;
+  lastPoint={x:e.clientX,y:e.clientY};
+  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>7)drag.moved=true;
+  if(drag.moved&&!raf)raf=requestAnimationFrame(autoScroll);
+  const el=trackAreaRef.current;if(!el)return;
+  const r=el.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){setHoverMinute(null);return}
+  setHoverMinute(snap(START+((e.clientY-r.top)/HOUR_HEIGHT)*60));
+ };
+ const up=e=>finish(e,false);
+ const cancel=e=>finish(e,true);
+ window.addEventListener('pointermove',move,{passive:true});
+ window.addEventListener('pointerup',up);
+ window.addEventListener('pointercancel',cancel);
+ return ()=>{
+  window.removeEventListener('pointermove',move);
+  window.removeEventListener('pointerup',up);
+  window.removeEventListener('pointercancel',cancel);
+  if(raf)cancelAnimationFrame(raf);
+ };
 },[])
 const day=data.days.find(d=>d.id===activeId)||data.days[0]||null
 const selected=day?.activities.find(a=>a.id===selectedId)||null
@@ -427,7 +479,7 @@ return <div className="app">
 {dragging&&hoverMinute!==null&&<div className="dropPreview" style={{top:((hoverMinute-START)/60)*HOUR_HEIGHT}}><span>{clock(hoverMinute)}</span></div>}
 {!day.activities.length&&<div className="emptyTimeline"><span>👇</span><b>Dra hit en aktivitet</b><small>Välj en färgglad byggkloss till höger</small></div>}
 </div></div></div>
-<div className="scheduleLibrary"><section className="sideCard activityLibrary activityShelf"><div className="libraryHeading"><div><h2>🧩 Välj aktivitet</h2><p>Dra en byggkloss till önskad tid i schemat</p></div><span>👇</span></div><div className="activityTiles">{data.library.map(item=><div className={'activityTile '+item.color} key={item.id} draggable={false} onPointerDown={e=>{e.preventDefault();touchDragRef.current={type:"library",id:item.id,startX:e.clientX,startY:e.clientY,moved:false};setDragging(true)}} onDragStart={e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'library',id:item.id}));e.dataTransfer.effectAllowed='copy';setDragging(true)}} onDragEnd={()=>{setDragging(false);setHoverMinute(null)}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}addActivity(item,day.activities.length?Math.max(...day.activities.map(a=>a.start+a.duration)):START)}}><button type="button" className="activityTileDelete" aria-label={'Ta bort '+item.title+' från aktivitetslistan'} title="Ta bort från aktivitetslistan" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.preventDefault();e.stopPropagation();removeLibraryActivity(item)}}><Trash2 size={14}/></button><span className="tileEmoji">{item.emoji}</span><b>{item.title}</b><small>{item.duration} min</small></div>)}</div>{showAddActivity?<div className="newActivityForm"><div className="newActivityInputRow"><input autoFocus value={newActivity} onChange={e=>{const value=e.target.value;setNewActivity(value);setSuggestedEmoji(suggestActivityEmoji(value));setNewActivityEmoji('')}} onKeyDown={e=>e.key==='Enter'&&addOwnActivity()} placeholder="Vad ska aktiviteten heta?"/><button type="button" onClick={addOwnActivity} aria-label="Lägg till aktivitet"><Check/></button><button type="button" className="cancelAdd" onClick={()=>{setShowAddActivity(false);setNewActivity('');setSuggestedEmoji('');setNewActivityEmoji('')}} aria-label="Avbryt"><X/></button></div>{suggestedEmoji&&<div className="emojiSuggestion" role="status"><span className="emojiSuggestionIcon">{suggestedEmoji}</span><span>Förslag</span><div className="emojiSuggestionActions"><button type="button" className="acceptEmojiSuggestion" aria-label="Använd föreslagen emoji" title="Använd emoji" onClick={()=>{setNewActivityEmoji(suggestedEmoji);setSuggestedEmoji('')}}><Check size={15}/></button><button type="button" className="rejectEmojiSuggestion" aria-label="Avvisa emoji-förslaget" title="Avvisa förslag" onClick={()=>setSuggestedEmoji('')}><X size={15}/></button></div></div>}{newActivityEmoji&&<div className="emojiSuggestion acceptedEmoji" role="status"><span className="emojiSuggestionIcon">{newActivityEmoji}</span><span>Emoji vald</span><button type="button" className="rejectEmojiSuggestion" aria-label="Ångra emoji-val" title="Ångra" onClick={()=>setNewActivityEmoji('')}><X size={15}/></button></div>}</div>:<button className="addActivityButton" onClick={()=>setShowAddActivity(true)}><Plus/> Lägg till egen aktivitet</button>}</section></div></div></div>
+<div className="scheduleLibrary"><section className="sideCard activityLibrary activityShelf"><div className="libraryHeading"><div><h2>🧩 Välj aktivitet</h2><p>Tryck för att lägga till – dra till önskad tid</p></div><span>👇</span></div><div className="activityTiles">{data.library.map(item=><div className={'activityTile '+item.color} key={item.id} draggable={false} onPointerDown={e=>{e.preventDefault();touchDragRef.current={type:"library",id:item.id,startX:e.clientX,startY:e.clientY,moved:false};setDragging(true)}} onDragStart={e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'library',id:item.id}));e.dataTransfer.effectAllowed='copy';setDragging(true)}} onDragEnd={()=>{setDragging(false);setHoverMinute(null)}} onClick={()=>{if(suppressClickRef.current){suppressClickRef.current=false;return}addActivity(item,day.activities.length?Math.max(...day.activities.map(a=>a.start+a.duration)):START)}}><button type="button" className="activityTileDelete" aria-label={'Ta bort '+item.title+' från aktivitetslistan'} title="Ta bort från aktivitetslistan" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.preventDefault();e.stopPropagation();removeLibraryActivity(item)}}><Trash2 size={14}/></button><span className="tileEmoji">{item.emoji}</span><b>{item.title}</b><small>{item.duration} min</small></div>)}</div>{showAddActivity?<div className="newActivityForm"><div className="newActivityInputRow"><input autoFocus value={newActivity} onChange={e=>{const value=e.target.value;setNewActivity(value);setSuggestedEmoji(suggestActivityEmoji(value));setNewActivityEmoji('')}} onKeyDown={e=>e.key==='Enter'&&addOwnActivity()} placeholder="Vad ska aktiviteten heta?"/><button type="button" onClick={addOwnActivity} aria-label="Lägg till aktivitet"><Check/></button><button type="button" className="cancelAdd" onClick={()=>{setShowAddActivity(false);setNewActivity('');setSuggestedEmoji('');setNewActivityEmoji('')}} aria-label="Avbryt"><X/></button></div>{suggestedEmoji&&<div className="emojiSuggestion" role="status"><span className="emojiSuggestionIcon">{suggestedEmoji}</span><span>Förslag</span><div className="emojiSuggestionActions"><button type="button" className="acceptEmojiSuggestion" aria-label="Använd föreslagen emoji" title="Använd emoji" onClick={()=>{setNewActivityEmoji(suggestedEmoji);setSuggestedEmoji('')}}><Check size={15}/></button><button type="button" className="rejectEmojiSuggestion" aria-label="Avvisa emoji-förslaget" title="Avvisa förslag" onClick={()=>setSuggestedEmoji('')}><X size={15}/></button></div></div>}{newActivityEmoji&&<div className="emojiSuggestion acceptedEmoji" role="status"><span className="emojiSuggestionIcon">{newActivityEmoji}</span><span>Emoji vald</span><button type="button" className="rejectEmojiSuggestion" aria-label="Ångra emoji-val" title="Ångra" onClick={()=>setNewActivityEmoji('')}><X size={15}/></button></div>}</div>:<button className="addActivityButton" onClick={()=>setShowAddActivity(true)}><Plus/> Lägg till egen aktivitet</button>}</section></div></div></div>
 </section><aside className="sideColumn"></aside></main>
 {selected&&<div className="activityModalBackdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedId(null)}}>
 <section className="activityModal" role="dialog" aria-modal="true" aria-label="Ändra aktivitet">
