@@ -100,10 +100,10 @@ const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=use
 const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
 const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false),realtimeConnectedRef=useRef(false)
 const historyRef=useRef({past:[],future:[]})
-const setData=updater=>setDataState(current=>{const next=typeof updater==='function'?updater(current):updater;if(next!==current){historyRef.current.past.push(current);if(historyRef.current.past.length>50)historyRef.current.past.shift();historyRef.current.future=[]}return next})
-const replaceData=next=>{historyRef.current={past:[],future:[]};setDataState(next)}
-const undo=()=>{const history=historyRef.current;if(!history.past.length)return;history.future.push(dataRef.current);const previous=history.past.pop();dirtyRef.current=true;setDataState(previous);setCloudStatus('Ångrar ändring…')}
-const redo=()=>{const history=historyRef.current;if(!history.future.length)return;history.past.push(dataRef.current);const next=history.future.pop();dirtyRef.current=true;setDataState(next);setCloudStatus('Gör om ändring…')}
+const setData=updater=>{const current=dataRef.current;const next=typeof updater==='function'?updater(current):updater;if(next!==current){historyRef.current.past.push(current);if(historyRef.current.past.length>50)historyRef.current.past.shift();historyRef.current.future=[];dataRef.current=next;setDataState(next)}}
+const replaceData=next=>{historyRef.current={past:[],future:[]};dataRef.current=next;setDataState(next)}
+const undo=()=>{const history=historyRef.current;if(!history.past.length)return;history.future.push(dataRef.current);const previous=history.past.pop();dirtyRef.current=true;dataRef.current=previous;setDataState(previous);setCloudStatus('Ångrar ändring…')}
+const redo=()=>{const history=historyRef.current;if(!history.future.length)return;history.past.push(dataRef.current);const next=history.future.pop();dirtyRef.current=true;dataRef.current=next;setDataState(next);setCloudStatus('Gör om ändring…')}
 const activePlanIdRef=useRef(activePlanId),dataRef=useRef(data),activeIdRef=useRef(activeId),planNameRef=useRef(planName)
 activePlanIdRef.current=activePlanId;dataRef.current=data;activeIdRef.current=activeId;planNameRef.current=planName
 const touchDragRef=useRef(null),suppressClickRef=useRef(false),trackAreaRef=useRef(null),baselineRef=useRef(null)
