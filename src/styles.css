@@ -2335,3 +2335,56 @@
 .dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton:hover:not(:disabled){background:#ffebe7!important}
 .dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton:disabled{opacity:.35!important;cursor:not-allowed!important}
 @media(max-width:600px){.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton{min-height:58px!important}}
+
+/* Small, balanced icon controls for each day card. */
+.dayTabs .dayTabList > .dayTabItem > .editDayTabButton,
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton{
+  flex:0 0 30px!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  align-self:center!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:9px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-shadow:none!important;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,transform .15s ease!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .editDayTabButton{
+  border:1px solid #dce9dd!important;
+  background:#f3f8f3!important;
+  color:#52795a!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .editDayTabButton:hover{
+  border-color:#bfd8c2!important;
+  background:#e8f3e9!important;
+  color:#28633b!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton{
+  border:1px solid #f0dfdc!important;
+  background:#fff8f6!important;
+  color:#b66a5e!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton:hover:not(:disabled){
+  border-color:#e8c5bf!important;
+  background:#ffebe7!important;
+  color:#a84235!important;
+}
+.dayTabs .dayTabList > .dayTabItem > .editDayTabButton:active,
+.dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton:active:not(:disabled){
+  transform:scale(.94)!important;
+}
+@media(max-width:600px){
+  .dayTabs .dayTabList > .dayTabItem > .editDayTabButton,
+  .dayTabs .dayTabList > .dayTabItem > .deleteDayTabButton{
+    height:30px!important;
+    min-height:30px!important;
+    max-height:30px!important;
+  }
+}
