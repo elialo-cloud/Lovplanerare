@@ -2426,3 +2426,45 @@
 .scheduleWarningList button:hover{border-color:#d6bd7e;background:#fff8e7}
 .scheduleWarningList button span{flex:none;padding:2px 5px;border-radius:5px;background:#f4ebd2;font-size:10px;font-weight:900}
 @media(max-width:650px){.scheduleTools{flex-direction:column;gap:7px;padding:9px 10px}.undoControls{width:100%}.undoControls button{flex:1}.scheduleWarningList{flex-direction:column}.scheduleWarningList button{width:100%}}
+
+
+/* Tighter mobile layout for schedule checks and daily details */
+@media(max-width:700px){
+  .scheduleTools{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px}
+  .undoControls{width:auto;gap:4px}
+  .undoControls button{flex:0 0 auto;min-height:32px;padding:5px 8px;font-size:11px}
+  .scheduleWarnings{gap:4px;font-size:11px}
+  .scheduleWarningsHeading,.scheduleAllClear{min-height:0;gap:5px}
+  .scheduleWarningsHeading svg{width:14px;height:14px}
+  .scheduleWarningList{display:flex;flex-direction:row;gap:4px}
+  .scheduleWarningList button{width:auto;max-width:100%;padding:5px 7px;font-size:10px;line-height:1.25}
+  .scheduleWarningList button span{font-size:9px}
+  .settingsStrip .dayInfoBar{grid-template-columns:minmax(105px,.7fr) minmax(0,1.3fr);gap:7px}
+  .settingsStrip .dayInfoCard,.settingsStrip .dayInfoCard:first-child,.settingsStrip .dayInfoCard:last-child{gap:6px;padding:8px;justify-content:center}
+  .settingsStrip .dayInfoTitle{gap:5px}
+  .settingsStrip .dayInfoTitle h2{font-size:11px;line-height:1.15}
+  .settingsStrip .dayInfoTitle p{display:none}
+  .settingsStrip .dayInfoIcon{width:24px;height:24px;font-size:13px}
+  .settingsStrip .dayInfoCard:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"heading count";align-items:center}
+  .settingsStrip .dayInfoCard:first-child .dayInfoTitle{grid-area:heading}
+  .settingsStrip .dayInfoCard:first-child .childrenInput{grid-area:count;display:flex;align-items:center;gap:4px}
+  .settingsStrip .dayInfoCard:first-child .childrenInput input{width:54px;height:34px;min-height:34px;font-size:16px}
+  .settingsStrip .dayInfoCard:first-child .childrenInput span{font-size:10px}
+  .settingsStrip .dayInfoCard:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.9fr);grid-template-areas:"heading add" "names names";align-items:center;gap:5px 7px}
+  .settingsStrip .dayInfoCard:last-child .dayInfoTitle{grid-area:heading}
+  .settingsStrip .dayInfoCard:last-child .staffList{grid-area:names;min-height:0;gap:4px}
+  .settingsStrip .dayInfoCard:last-child .staffList:empty{display:none}
+  .settingsStrip .dayInfoCard:last-child .staffChip{padding:3px 6px;font-size:10px}
+  .settingsStrip .dayInfoCard:last-child .staffChip svg{width:12px;height:12px}
+  .settingsStrip .dayInfoCard:last-child .addStaff{grid-area:add;display:flex;width:100%;min-width:0;height:32px;gap:4px}
+  .settingsStrip .dayInfoCard:last-child .addStaff input{width:0;min-width:0;height:32px;min-height:32px;padding:5px 7px;font-size:11px}
+  .settingsStrip .dayInfoCard:last-child .addStaff button{width:32px;height:32px;min-height:32px}
+}
+@media(max-width:420px){
+  .settingsStrip .dayInfoBar{grid-template-columns:1fr}
+  .settingsStrip .dayInfoCard:first-child{grid-template-columns:minmax(0,1fr) auto}
+  .settingsStrip .dayInfoCard:last-child{grid-template-columns:minmax(0,1fr) minmax(115px,.8fr)}
+  .scheduleTools{grid-template-columns:1fr;gap:5px}
+  .undoControls{width:100%}
+  .undoControls button{flex:1}
+}
