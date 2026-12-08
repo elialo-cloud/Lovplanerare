@@ -2493,3 +2493,42 @@
  .settingsStrip .dayInfoCard:last-child .addStaff input{min-width:0;height:34px;min-height:34px;padding:6px 9px;font-size:12px}
  .settingsStrip .dayInfoCard:last-child .addStaff button{flex:0 0 34px;width:34px;height:34px;min-height:34px}
 }
+
+
+
+/* iPhone touch polish: clear drop target, safe areas and reliable touch affordance. */
+@media(max-width:700px){
+  .topbar{padding-top:max(12px,env(safe-area-inset-top))}
+  .app{padding-bottom:env(safe-area-inset-bottom)}
+  .scheduleLibrary .activityTile{
+    -webkit-tap-highlight-color:transparent;
+    touch-action:none;
+    transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
+  }
+  .scheduleLibrary .activityTile:active{
+    transform:scale(.975);
+    border-color:#8eb99a;
+    box-shadow:0 4px 14px rgba(48,91,57,.14);
+  }
+  .timeBlock{-webkit-tap-highlight-color:transparent;touch-action:none}
+  .trackArea.is-dragging{
+    background-color:#f2faf3;
+    outline:2px dashed #75a982;
+    outline-offset:-3px;
+  }
+  .dropPreview{
+    z-index:20;
+    height:3px;
+    background:#34834b;
+    box-shadow:0 0 0 3px rgba(52,131,75,.12);
+    pointer-events:none;
+  }
+  .dropPreview span{
+    padding:4px 7px;
+    border-radius:7px;
+    background:#287640;
+    color:#fff;
+    font-size:11px;
+    font-weight:900;
+  }
+}
