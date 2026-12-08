@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabaseClient.js'
-import { Plus, Minus, Trash2, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown, Pencil } from 'lucide-react'
+import { Plus, Minus, Trash2, ChevronRight, CalendarDays, Clock3, UserRound, Check, X, ImageDown, Pencil, AlertTriangle, Undo2, Redo2 } from 'lucide-react'
 import {
   START, HOUR_HEIGHT, uid, clock, snap, fitActivityTime,
   addWeekdays, dateForIndex, dayDateLabel, dayDisplayName, dayWeekNumber, getSwedishCalendarInfo,
@@ -93,12 +93,17 @@ const initial=()=>{
   return normalizeStoredData(null,starter)
 }
 export default function App(){
-const [data,setData]=useState(initial),[activeId,setActiveId]=useState(data.activeDay||data.days[0]?.id||null),[dayCount,setDayCount]=useState(5),[startDate,setStartDate]=useState(localISO()),[storageError,setStorageError]=useState(false)
+const [data,setDataState]=useState(initial),[activeId,setActiveId]=useState(data.activeDay||data.days[0]?.id||null),[dayCount,setDayCount]=useState(5),[startDate,setStartDate]=useState(localISO()),[storageError,setStorageError]=useState(false)
 const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useState(false),[selectedId,setSelectedId]=useState(null)
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[suggestedEmoji,setSuggestedEmoji]=useState(''),[newActivityEmoji,setNewActivityEmoji]=useState(''),[emojiSearch,setEmojiSearch]=useState(''),[showAddActivity,setShowAddActivity]=useState(false),[imagePreview,setImagePreview]=useState(''),[imageFilename,setImageFilename]=useState('lovplanering.png')
 const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=useState(false),[copyTargetId,setCopyTargetId]=useState(''),[showEditDay,setShowEditDay]=useState(false),[editDayLabel,setEditDayLabel]=useState(''),[editDayDate,setEditDayDate]=useState(''),[editDayId,setEditDayId]=useState(null)
 const [plans,setPlans]=useState([]),[activePlanId,setActivePlanId]=useState(null),[planName,setPlanName]=useState(''),[cloudReady,setCloudReady]=useState(false),[cloudStatus,setCloudStatus]=useState('Ansluter...')
 const dirtyRef=useRef(false),versionRef=useRef(null),skipSaveRef=useRef(false),savingRef=useRef(false),realtimeConnectedRef=useRef(false)
+const historyRef=useRef({past:[],future:[]})
+const setData=updater=>setDataState(current=>{const next=typeof updater==='function'?updater(current):updater;if(next!==current){historyRef.current.past.push(current);if(historyRef.current.past.length>50)historyRef.current.past.shift();historyRef.current.future=[]}return next})
+const replaceData=next=>{historyRef.current={past:[],future:[]};setDataState(next)}
+const undo=()=>{const history=historyRef.current;if(!history.past.length)return;history.future.push(dataRef.current);const previous=history.past.pop();dirtyRef.current=true;setDataState(previous);setCloudStatus('Ångrar ändring…')}
+const redo=()=>{const history=historyRef.current;if(!history.future.length)return;history.past.push(dataRef.current);const next=history.future.pop();dirtyRef.current=true;setDataState(next);setCloudStatus('Gör om ändring…')}
 const activePlanIdRef=useRef(activePlanId),dataRef=useRef(data),activeIdRef=useRef(activeId),planNameRef=useRef(planName)
 activePlanIdRef.current=activePlanId;dataRef.current=data;activeIdRef.current=activeId;planNameRef.current=planName
 const touchDragRef=useRef(null),suppressClickRef=useRef(false),trackAreaRef=useRef(null),baselineRef=useRef(null)
@@ -123,13 +128,13 @@ useEffect(()=>{
   if(error){setCloudStatus('Molnsparning kunde inte ansluta');setCloudError(error.message);return}
   if(rows?.length){
    setPlans(rows);const chosen=rows[0];versionRef.current=chosen.updated_at||null;dirtyRef.current=false;setActivePlanId(chosen.id);setPlanName(chosen.name)
-   const loaded=sharedPlanData(chosen.data);baselineRef.current=loaded;setData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
+   const loaded=sharedPlanData(chosen.data);baselineRef.current=loaded;replaceData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
   }else{
    const local=sharedPlanData(initial());baselineRef.current=local;const name=local.holidayTitle?.trim()||'Mitt första lov'
    const {data:created,error:createError}=await supabase.from('saved_plans').insert({name,data:local}).select().single()
    if(cancelled)return
    if(createError){setCloudStatus('Kunde inte skapa första lovet');setCloudError(createError.message);return}
-   setPlans([created]);baselineRef.current=local;versionRef.current=created.updated_at||null;dirtyRef.current=false;setActivePlanId(created.id);setPlanName(created.name);setData(local);setActiveId(keepLocalDay(local,activeIdRef.current))
+   setPlans([created]);baselineRef.current=local;versionRef.current=created.updated_at||null;dirtyRef.current=false;setActivePlanId(created.id);setPlanName(created.name);replaceData(local);setActiveId(keepLocalDay(local,activeIdRef.current))
   }
   setCloudReady(true);setCloudStatus('Sparas i molnet')
  }
@@ -160,14 +165,14 @@ useEffect(()=>{
      versionRef.current=row.updated_at||null
      setCloudError('')
      setCloudStatus('Live – ändringar från en annan enhet synkade')
-     setData(merged)
+     replaceData(merged)
      return
     }
     versionRef.current=row.updated_at||null
     skipSaveRef.current=true
     const loaded=sharedPlanData(row.data)
     baselineRef.current=loaded
-    setPlanName(row.name);setData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
+    setPlanName(row.name);replaceData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
     setCloudStatus('Uppdaterat från en annan person')
     return
    }
@@ -179,7 +184,7 @@ useEffect(()=>{
       const next=remaining[0];versionRef.current=next.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true
       const loaded=sharedPlanData(next.data)
       baselineRef.current=loaded
-      setActivePlanId(next.id);setPlanName(next.name);setData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
+      setActivePlanId(next.id);setPlanName(next.name);replaceData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
      }
      return remaining
     })
@@ -225,13 +230,13 @@ useEffect(()=>{
     versionRef.current=row.updated_at||null
     setCloudError('')
     setCloudStatus('Synkat – ändringar från annan enhet')
-    setData(merged)
+    replaceData(merged)
    }else{
     versionRef.current=row.updated_at||null
     skipSaveRef.current=true
     baselineRef.current=remoteData
     setPlanName(row.name)
-    setData(remoteData)
+    replaceData(remoteData)
     setActiveId(keepLocalDay(remoteData,activeIdRef.current))
     setCloudStatus('Uppdaterat från annan enhet')
    }
@@ -266,13 +271,15 @@ useEffect(()=>{
  return ()=>clearTimeout(timer)
 },[data,planName,activePlanId,cloudReady])
 useEffect(()=>{if(day&&day.id!==activeId)setActiveId(day.id)},[day,activeId])
-const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=sharedPlanData(p.data);baselineRef.current=loaded;setData(loaded);setActiveId(loaded.days[0]?.id||null);setSelectedId(null)}
-const createPlan=async()=>{const blank=normalizeStoredData(null,starter);blank.holidayTitle='';const name='Nytt lov';setCloudStatus('Skapar lov...');const {data:created,error}=await supabase.from('saved_plans').insert({name,data:blank}).select().single();if(error){setAuthError(error.message);setCloudStatus('Kunde inte skapa lovet');return}setPlans(current=>[created,...current]);baselineRef.current=blank;versionRef.current=created.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(created.id);setPlanName(name);setData(blank);setActiveId(null);setSelectedId(null);setCloudStatus('Sparas i molnet')}
-const deletePlan=async()=>{if(!activePlanId||plans.length<2)return;const pin=window.prompt('Ange PIN-koden för att ta bort lovet.');if(pin===null)return;if(!/^[0-9]{6,8}$/.test(pin)){window.alert('PIN-koden ska bestå av 6–8 siffror.');return}if(!confirm('Är du säker på att du vill ta bort det här lovet?'))return;setCloudStatus('Kontrollerar PIN...');const {data:deleted,error}=await supabase.rpc('delete_saved_plan_with_pin',{p_plan_id:activePlanId,p_pin:pin});if(error){setCloudError(error.message);setCloudStatus('Kunde inte ta bort lovet');return}if(!deleted){setCloudStatus('Fel PIN-kod');window.alert('Fel PIN-kod. Lovet är inte borttaget.');return}const remaining=plans.filter(p=>p.id!==activePlanId);setPlans(remaining);const p=remaining[0];versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=sharedPlanData(p.data);baselineRef.current=loaded;setData(loaded);setActiveId(loaded.days[0]?.id||null);setCloudStatus('Lovet är borttaget')}
+useEffect(()=>{const onKeyDown=e=>{const tag=e.target?.tagName?.toLowerCase();if(e.target?.isContentEditable||['input','textarea','select'].includes(tag))return;if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo()}else if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[])
+const openPlan=id=>{const p=plans.find(x=>x.id===id);if(!p)return;versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=sharedPlanData(p.data);baselineRef.current=loaded;replaceData(loaded);setActiveId(loaded.days[0]?.id||null);setSelectedId(null)}
+const createPlan=async()=>{const blank=normalizeStoredData(null,starter);blank.holidayTitle='';const name='Nytt lov';setCloudStatus('Skapar lov...');const {data:created,error}=await supabase.from('saved_plans').insert({name,data:blank}).select().single();if(error){setAuthError(error.message);setCloudStatus('Kunde inte skapa lovet');return}setPlans(current=>[created,...current]);baselineRef.current=blank;versionRef.current=created.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(created.id);setPlanName(name);replaceData(blank);setActiveId(null);setSelectedId(null);setCloudStatus('Sparas i molnet')}
+const deletePlan=async()=>{if(!activePlanId||plans.length<2)return;const pin=window.prompt('Ange PIN-koden för att ta bort lovet.');if(pin===null)return;if(!/^[0-9]{6,8}$/.test(pin)){window.alert('PIN-koden ska bestå av 6–8 siffror.');return}if(!confirm('Är du säker på att du vill ta bort det här lovet?'))return;setCloudStatus('Kontrollerar PIN...');const {data:deleted,error}=await supabase.rpc('delete_saved_plan_with_pin',{p_plan_id:activePlanId,p_pin:pin});if(error){setCloudError(error.message);setCloudStatus('Kunde inte ta bort lovet');return}if(!deleted){setCloudStatus('Fel PIN-kod');window.alert('Fel PIN-kod. Lovet är inte borttaget.');return}const remaining=plans.filter(p=>p.id!==activePlanId);setPlans(remaining);const p=remaining[0];versionRef.current=p.updated_at||null;dirtyRef.current=false;skipSaveRef.current=true;setActivePlanId(p.id);setPlanName(p.name);const loaded=sharedPlanData(p.data);baselineRef.current=loaded;replaceData(loaded);setActiveId(loaded.days[0]?.id||null);setCloudStatus('Lovet är borttaget')}
 const patchDay=fn=>setData(d=>({...d,days:d.days.map(x=>x.id===day?.id?fn(x):x)}))
 const removeStaff=name=>setData(d=>({...d,days:d.days.map(x=>({...x,staff:(x.staff||[]).filter(person=>person!==name),activities:(x.activities||[]).map(a=>{const assigned=assignedStaff(a.staff);return assigned.includes(name)?{...a,staff:assigned.filter(person=>person!==name)}:a})}))}))
 const clearDay=()=>{if(!day)return;if(!confirm('Rensa innehållet på '+dayDisplayName(day,data.days.indexOf(day))+'? Aktiviteter, barnantal och manuell röd dag-markering tas bort. Lovets personal behålls. Datum och eget namn behålls. Automatiska helgdagar ligger kvar.'))return;patchDay(d=>({...d,children:0,activities:[],redDay:false}));setSelectedId(null)}
 const placed=useMemo(()=>placement(day?.activities||[]),[day?.activities])
+const dayWarnings=useMemo(()=>{const activities=[...(day?.activities||[])].sort((a,b)=>a.start-b.start);const warnings=[];let furthestEnd=-Infinity,furthestActivity=null;for(const activity of activities){if(!assignedStaff(activity.staff).length)warnings.push({id:'staff-'+activity.id,type:'staff',activityId:activity.id,message:'Ingen ansvarig personal: '+activity.title});if(furthestActivity){if(activity.start<furthestEnd)warnings.push({id:'overlap-'+activity.id,type:'overlap',activityId:activity.id,message:'Överlappning: '+activity.title+' börjar innan '+furthestActivity.title+' är slut'});else if(activity.start-furthestEnd>=15)warnings.push({id:'gap-'+activity.id,type:'gap',activityId:activity.id,message:'Lucka på '+(activity.start-furthestEnd)+' min före '+activity.title})}if(activity.start+activity.duration>furthestEnd){furthestEnd=activity.start+activity.duration;furthestActivity=activity}}return warnings},[day?.activities])
 const createDays=()=>{const roster=[...new Set(data.days.flatMap(d=>d.staff||[]))];const days=Array.from({length:dayCount},(_,i)=>({...freshDay(i),date:dateForIndex(startDate,i),staff:[...roster]}));setData(d=>({...d,days}));setActiveId(days[0].id);setSelectedId(null)}
 const addDay=()=>{if(data.days.length>=20)return;const previous=data.days[data.days.length-1];const next={...freshDay(data.days.length),staff:[...(previous?.staff||[])]};if(previous?.date)next.date=addWeekdays(previous.date,1);setData(d=>({...d,days:[...d.days,next]}));setActiveId(next.id);setSelectedId(null)}
 const deleteDay=(dayId)=>{const index=data.days.findIndex(d=>d.id===dayId);if(index<0||data.days.length<=1)return;const target=data.days[index];if(!window.confirm('Ta bort '+dayDisplayName(target,index)+' och allt innehåll på den dagen? Övriga dagar och deras planering behålls.'))return;const remaining=data.days.filter(d=>d.id!==dayId);setData(d=>({...d,days:d.days.filter(x=>x.id!==dayId)}));if(activeId===dayId){const next=remaining[Math.min(index,remaining.length-1)];setActiveId(next?.id||null);setSelectedId(null)}if(editDayId===dayId){setShowEditDay(false);setEditDayId(null)}if(copyTargetId===dayId)setCopyTargetId('');setShowCopyMenu(false)}
@@ -412,7 +419,7 @@ return <div className="app">
   <button className="resetDays" onClick={()=>{if(confirm('Vill ni börja om och välja antal dagar igen?')){setData(d=>({...d,days:[]}));setActiveId(null)}}}>Ändra antal dagar</button>
  </div>
 </div>
-<main className="workspace"><section className="mainColumn"><div className="timelineCard"><div className="timelineHeader"><div><Clock3 size={20}/><b>Dagens tider</b>{dayIsRed&&<span className="redDayBadge">🔴 {dayCalendar.holidayName||'RÖD DAG'}</span>}{dayCalendar.note&&<span className="calendarNoteBadge">{dayCalendar.note}</span>}</div><div className="timelineHeaderActions"><button className={dayIsRed?"redDayToggle active":"redDayToggle"} disabled={dayCalendar.isRedDay} onClick={()=>patchDay(d=>({...d,redDay:!d.redDay}))}>{dayCalendar.isRedDay?'🔒 Automatisk helgdag':day.redDay?"✓ Röd dag markerad":"＋ Markera röd dag"}</button><span>07:00–18:00</span></div></div><section className="settingsStrip">
+<main className="workspace"><section className="mainColumn"><div className="timelineCard"><div className="timelineHeader"><div><Clock3 size={20}/><b>Dagens tider</b>{dayIsRed&&<span className="redDayBadge">🔴 {dayCalendar.holidayName||'RÖD DAG'}</span>}{dayCalendar.note&&<span className="calendarNoteBadge">{dayCalendar.note}</span>}</div><div className="timelineHeaderActions"><button className={dayIsRed?"redDayToggle active":"redDayToggle"} disabled={dayCalendar.isRedDay} onClick={()=>patchDay(d=>({...d,redDay:!d.redDay}))}>{dayCalendar.isRedDay?'🔒 Automatisk helgdag':day.redDay?"✓ Röd dag markerad":"＋ Markera röd dag"}</button><span>07:00–18:00</span></div></div><div className="scheduleTools"><div className="undoControls"><button type="button" onClick={undo} disabled={!historyRef.current.past.length} title="Ångra (Ctrl+Z)"><Undo2 size={15}/> Ångra</button><button type="button" onClick={redo} disabled={!historyRef.current.future.length} title="Gör om (Ctrl+Y)"><Redo2 size={15}/> Gör om</button></div><div className={dayWarnings.length?'scheduleWarnings hasWarnings':'scheduleWarnings'}>{dayWarnings.length?<><div className="scheduleWarningsHeading"><AlertTriangle size={16}/><b>{dayWarnings.length} saker att kontrollera</b></div><div className="scheduleWarningList">{dayWarnings.map(w=><button type="button" key={w.id} onClick={()=>setSelectedId(w.activityId)}><span>{w.type==='staff'?'Personal':w.type==='overlap'?'Överlappning':'Tidslucka'}</span>{w.message}</button>)}</div></>:<span className="scheduleAllClear"><Check size={15}/> Inga schemavarningar på den här dagen</span>}</div></div><section className="settingsStrip">
 <div className="dayInfoBar"><section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon childrenIcon">🧒</span><div><h2>Hur många barn?</h2><p>Antal anmälda idag</p></div></div><div className="childrenInput"><input aria-label="Antal anmälda barn" type="number" min="0" step="1" inputMode="numeric" value={day.children??""} onChange={e=>patchDay(d=>({...d,children:e.target.value===""?"":Math.max(0,Math.floor(Number(e.target.value)||0))}))}/><span>barn</span></div></section>
 <section className="dayInfoCard"><div className="dayInfoTitle"><span className="dayInfoIcon staffIcon">👩‍🏫</span><div><h2>Personal som jobbar</h2><p>{day.staff.length} personer idag</p></div></div><div className="staffList">{day.staff.map(name=><div className="staffChip" key={name}><UserRound size={16}/><span>{name}</span><button aria-label={'Ta bort '+name+' från hela lovet'} title="Ta bort från hela lovet" onClick={()=>removeStaff(name)}><X size={15}/></button></div>)}</div><div className="addStaff"><input value={newStaff} onChange={e=>setNewStaff(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addStaff()} placeholder="Skriv personalens namn"/><button onClick={addStaff}><Plus/></button></div></section></div></section><div className="scheduleBody"><div className="timelineScroll"><div className="timeline"><div className="hourLabels">{Array.from({length:12},(_,i)=><div className="hourLabel" key={i} style={{top:i*HOUR_HEIGHT}}>{clock(START+i*60)}</div>)}</div><div ref={trackAreaRef} className={dayIsRed?"trackArea redDayTrack":"trackArea"} onDragOver={e=>{e.preventDefault();setDragging(true);setHoverMinute(getMinute(e))}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHoverMinute(null)}} onDrop={onDrop}>
 {Array.from({length:12},(_,i)=><div key={i} className="hourLine" style={{top:i*HOUR_HEIGHT}}/>)}
