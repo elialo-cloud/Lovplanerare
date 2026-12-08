@@ -138,8 +138,12 @@ useEffect(()=>{
  };
  const autoScroll=()=>{
   raf=0;const drag=touchDragRef.current,p=lastPoint;if(!drag||!p)return;
+  const target=trackAreaRef.current?.getBoundingClientRect();
+  if(target&&p.x>=target.left&&p.x<=target.right&&p.y>=target.top&&p.y<=target.bottom){
+   setHoverMinute(snap(START+((p.y-target.top)/HOUR_HEIGHT)*60));return;
+  }
   const edge=88;let delta=0;
-  if(p.y<edge)delta=-Math.max(5,Math.round((edge-p.y)*.22));
+  if(p.y<edge&&window.scrollY>0)delta=-Math.max(5,Math.round((edge-p.y)*.22));
   else if(p.y>window.innerHeight-edge)delta=Math.max(5,Math.round((p.y-(window.innerHeight-edge))*.22));
   if(delta){window.scrollBy(0,delta);raf=requestAnimationFrame(autoScroll)}
  };
