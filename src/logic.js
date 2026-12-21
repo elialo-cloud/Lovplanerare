@@ -233,7 +233,7 @@ export const normalizeDays = days => (Array.isArray(days) ? days : []).map((day,
   const source = day && typeof day === 'object' ? day : {}
   const rawChildren = source.children
   const numericChildren = Number(rawChildren)
-  const children = rawChildren === '' ? '' : (Number.isFinite(numericChildren) ? Math.max(0, Math.floor(numericChildren)) : 0)
+  const children = rawChildren === '' ? '' : (Number.isInteger(numericChildren) && numericChildren >= 0 && numericChildren <= 99 ? numericChildren : 0)
   const staff = Array.isArray(source.staff)
     ? [...new Set(source.staff.filter(name => typeof name === 'string').map(name => name.trim()).filter(Boolean))]
     : []
