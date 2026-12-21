@@ -94,6 +94,7 @@ const initial=()=>{
 }
 export default function App(){
 const [data,setDataState]=useState(initial),[activeId,setActiveId]=useState(data.activeDay||data.days[0]?.id||null),[dayCount,setDayCount]=useState(5),[startDate,setStartDate]=useState(localISO()),[storageError,setStorageError]=useState(false)
+const [activityDraft,setActivityDraft]=useState(null)
 const [hoverMinute,setHoverMinute]=useState(null),[dragging,setDragging]=useState(false),[dragVisual,setDragVisual]=useState(null),[selectedId,setSelectedId]=useState(null)
 const [newStaff,setNewStaff]=useState(''),[newActivity,setNewActivity]=useState(''),[suggestedEmoji,setSuggestedEmoji]=useState(''),[newActivityEmoji,setNewActivityEmoji]=useState(''),[emojiSearch,setEmojiSearch]=useState(''),[showAddActivity,setShowAddActivity]=useState(false),[imagePreview,setImagePreview]=useState(''),[imageFilename,setImageFilename]=useState('lovplanering.png')
 const [cloudError,setCloudError]=useState(''),[showCopyMenu,setShowCopyMenu]=useState(false),[copyTargetId,setCopyTargetId]=useState(''),[showEditDay,setShowEditDay]=useState(false),[editDayLabel,setEditDayLabel]=useState(''),[editDayDate,setEditDayDate]=useState(''),[editDayId,setEditDayId]=useState(null)
