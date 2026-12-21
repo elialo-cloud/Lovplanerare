@@ -2598,7 +2598,7 @@
 
 /* Phase 4: PIN feedback, loading lock and accessible preview controls. */
 .pinErrorBanner{padding:11px 15px;border:1px solid #efc6bf;border-radius:10px;background:#fff0ed;color:#9e342b;font-size:13px;font-weight:800;line-height:1.4}
-.pagePinError{margin:12px clamp(12px,3vw,48px) 0}
+
 input[style*="text-security"]{-webkit-text-security:disc!important}
 .previewZoomControls{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
 .previewZoomControls button{min-width:42px;min-height:38px;padding:7px 12px;border:1px solid #dce6de;border-radius:9px;background:#f7faf7;color:#365b40;font-weight:900}
@@ -2616,5 +2616,11 @@ input[style*="text-security"]{-webkit-text-security:disc!important}
  .imagePreviewFrame{max-height:62dvh;overflow:auto;-webkit-overflow-scrolling:touch}
  .imagePreviewModal .activityModalActions{flex-wrap:wrap}
  .imagePreviewModal .activityModalActions button{flex:1 1 130px!important}
- .pagePinError{margin:10px 12px 0}
+ 
 }
+
+
+/* Phase 4 follow-up: hard loading lock for pointer and keyboard interaction. */
+.app[aria-busy="true"]{pointer-events:none;user-select:none;-webkit-user-select:none}
+.app[aria-busy="true"] .setupCard{opacity:.72}
+.dialogPinError{margin:12px 0 0}
