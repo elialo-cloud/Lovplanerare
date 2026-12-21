@@ -484,7 +484,8 @@ const previewHoliday=()=>{
    if(!entry)return;
    const dayX=timeW+slot*dayW;
    placement(entry.day.activities||[]).forEach(a=>{
-    const x=dayX+(a.col/a.total)*dayW+5,y=gridTop+((a.start-START)/60)*row+3,bw=dayW/a.total-10,bh=Math.max(32,(a.duration/60)*row-6);
+    const columnCount=Math.max(1,a.total||1),columnIndex=Math.max(0,Math.min(columnCount-1,a.col||0)),columnWidth=dayW/columnCount;
+    const x=dayX+columnIndex*columnWidth+5,y=gridTop+((a.start-START)/60)*row+3,bw=columnWidth-10,bh=Math.max(32,(a.duration/60)*row-6);
     ctx.fillStyle=colors[a.color]||'#e8f5e9';ctx.strokeStyle=borders[a.color]||'#69a978';ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(x,y,bw,bh,9);ctx.fill();ctx.stroke();
     const showEmoji=bw>=105,titleX=x+(showEmoji?31:8),titleWidth=Math.max(12,bw-(showEmoji?39:16));
