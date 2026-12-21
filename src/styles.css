@@ -2549,3 +2549,18 @@
 .dragGhostText{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dragGhostText b{font-size:13px;line-height:1.15;overflow-wrap:anywhere}
 .dragGhostText small{font-size:10px;color:#52665a;font-weight:800}
+
+
+/* Robust content sizing and accessible activity tiles. */
+.activityTile{position:relative;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.activityTile b{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.staffChip{min-width:0;max-width:100%}
+.staffChip span{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.timeBlock{min-height:28px;overflow:visible;align-items:flex-start}
+.timeBlock .blockText{min-width:0;overflow-wrap:anywhere}
+.timeBlock .blockText b{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.timeBlock .blockText small{white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:80;min-width:0;gap:12px}
+.topRight{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.planNameInput{width:min(30vw,360px);min-width:180px}
+@media(max-width:780px){.topbar{position:relative;height:auto;min-height:62px;flex-wrap:wrap;padding:10px 14px}.topRight{width:100%;justify-content:flex-start}.planNameInput{flex:1;min-width:130px}}
