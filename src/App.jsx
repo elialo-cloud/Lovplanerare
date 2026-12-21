@@ -17,7 +17,7 @@ const emojiGroups=[
  {name:'Spel & lek',keywords:'spel brädspel kort leksak',items:'🎲 🃏 🎴 ♟️ 🧩 🪀 🪁 🧸 🪅 🎯 🎳 🪃 🏹 🧱 🪜 🪆 🪄 🎮 🕹️'},
  {name:'Utflykt & fordon',keywords:'resa utflykt transport',items:'🚗 🚕 🚌 🚎 🚓 🚑 🚒 🚐 🚚 🚲 🛴 🚂 🚆 🚇 ✈️ 🚀 🚁 ⛵ 🚤 🛶 🗺️ 🧭 🎒 🧳'},
  {name:'Bygg & upptäck',keywords:'bygga bygglek teknik upptäck forskning',items:'🧱 🏗️ 🛠️ 🔧 ⚙️ 🔩 🧪 🔬 🔭 🧲 💡 🔦 🪛 🪚 🧰 🤖 🦾 🖥️ 💻 📱 🔋'},
- {name:'Böcker & lärande',keywords:'läsa skola bok bibliotek lärande',items:'📚 📖 📕 📗 📘 📙 📓 📔 🔖 📰 ✉️ 🖍️ ✏️ 🧮 🔢 🔤 💬 🗣️ 🧠 💭'},
+ {name:'Böcker & lärande',keywords:'läsa skola bibliotek lärande',items:'📚 📖 📕 📗 📘 📙 📓 📔 🔖 📰 ✉️ 🖍️ ✏️ 🧮 🔢 🔤 💬 🗣️ 🧠 💭'},
  {name:'Högtider & känslor',keywords:'jul påsk födelsedag fest känslor',items:'🎄 🎅 🤶 🎁 🎉 🎊 🎈 🥳 🎂 🕯️ 🧨 ❤️ 🧡 💛 💚 💙 💜 🤍 🩷 ⭐ 🌟 ✨ 💖'}
 ]
 
@@ -181,7 +181,7 @@ const emojiLabels={
  '⚽':'fotboll boll sport','🏀':'basket basketboll','🎾':'tennis','🏐':'volleyboll','🏓':'pingis bordtennis','🏸':'badminton','🥅':'mål sport',
  '🏊':'simma simning bada','🚴':'cykla cykling','⛷️':'skidor skidåkning','🏂':'snowboard','🤸':'gymnastik rörelse','🛹':'skateboard',
  '🌳':'träd natur skog','🌲':'gran skog natur','🌻':'solros blomma','🌼':'blomma','🍄':'svamp','🌞':'sol','❄️':'snö vinter',
- '🐶':'hund valp','🐱':'katt','🐰':'kanin','🦊':'räv','🐻':'björn','🐸':'groda','🐴':'häst','🐮':'ko','🐷':'gris','🦋':'fjäril','🐢':'sköldpadda','🐬':'delfin',
+ '🐶':'hund valp','🐱':'katt','🐭':'mus','🐹':'hamster','🐰':'kanin','🦊':'räv','🐻':'björn','🐼':'panda','🐻‍❄️':'isbjörn','🐨':'koala','🐯':'tiger','🦁':'lejon','🐮':'ko kalv','🐷':'gris','🐸':'groda','🐵':'apa','🐔':'höna kyckling','🐧':'pingvin','🐦':'fågel','🦆':'anka','🦉':'uggla','🦋':'fjäril','🐝':'bi','🐞':'nyckelpiga','🐢':'sköldpadda','🐍':'orm','🦖':'dinosaurie','🦕':'dinosaurie','🐬':'delfin','🐳':'val','🦈':'haj','🐙':'bläckfisk','🦀':'krabba','🐌':'snigel','🐛':'larv','🐾':'tass djur',
  '🍎':'äpple frukt mat','🍓':'jordgubbe bär','🍌':'banan frukt','🍕':'pizza mat','🍪':'kaka kaka fika','🧁':'muffins bakning fika','🍰':'tårta fika',
  '🎵':'musik sång','🎤':'mikrofon sjunga karaoke','🎸':'gitarr musik','🥁':'trummor musik','💃':'dans dansa','🎭':'teater drama',
  '🎲':'spel tärning','🧩':'pussel spel','🎮':'tv-spel dataspel','🧸':'nalle gosedjur','🎯':'dart mål',
