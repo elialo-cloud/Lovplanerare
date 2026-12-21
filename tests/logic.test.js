@@ -10,6 +10,8 @@ import {
   getSwedishCalendarInfo,
   fitActivityTime,
   normalizeDays,
+  resizePlanDays,
+  isValidISODate,
   placement
 } from '../src/logic.js'
 
@@ -112,4 +114,33 @@ test('start times snap to 15-minute intervals and stay within the timetable', as
   assert.equal(snap(433), 435)
   assert.equal(snap(360), START)
   assert.equal(snap(1080), END - 15)
+})
+
+
+test('resizing a plan preserves every retained day and its complete contents', () => {
+  const original = [
+    { id: 'monday', date: '2026-12-14', label: '', children: 18, staff: ['Elias'], activities: [{ id: 'a1', title: 'Pyssel' }] },
+    { id: 'tuesday', date: '2026-12-15', label: 'Utflyktsdag', children: 12, staff: ['Anna'], activities: [{ id: 'a2', title: 'Utflykt' }] },
+    { id: 'wednesday', date: '2026-12-16', label: '', children: 9, staff: [], activities: [{ id: 'a3', title: 'Sport' }] }
+  ]
+  const retained = resizePlanDays(original, 2, '2026-12-14', () => ({ id: 'new', children: 0, staff: [], activities: [] }))
+  assert.equal(retained.length, 2)
+  assert.deepEqual(retained[0], original[0])
+  assert.deepEqual(retained[1], original[1])
+  assert.deepEqual(retained[0].activities, [{ id: 'a1', title: 'Pyssel' }])
+  assert.deepEqual(retained[1].activities, [{ id: 'a2', title: 'Utflykt' }])
+})
+
+test('undated days get distinct labels when a plan is resized', () => {
+  const days = resizePlanDays([
+    { id: 'one', date: '', label: '', children: 3, staff: [], activities: [] },
+    { id: 'two', date: '', label: '', children: 4, staff: [], activities: [] }
+  ], 3, '', () => ({ id: 'three', children: 0, staff: [], activities: [] }))
+  assert.deepEqual(days.map(day => day.label), ['Dag 1', 'Dag 2', 'Dag 3'])
+})
+
+test('new plans require a valid start date', () => {
+  assert.equal(isValidISODate(''), false)
+  assert.equal(isValidISODate('2026-02-30'), false)
+  assert.equal(isValidISODate('2026-12-14'), true)
 })

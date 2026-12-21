@@ -42,6 +42,8 @@ const parseISO = iso => {
   return date
 }
 
+export const isValidISODate = iso => !!parseISO(iso)
+
 const toISO = date => [
   date.getUTCFullYear(),
   String(date.getUTCMonth() + 1).padStart(2, '0'),
@@ -155,6 +157,32 @@ export const dateForIndex = (iso, index) => {
     if (!isWeekend(date)) remaining--
   }
   return toISO(date)
+}
+
+export const resizePlanDays = (previousDays, dayCount, startDate, createDay) => {
+  const existing = Array.isArray(previousDays) ? previousDays : []
+  const days = []
+  for (let index = 0; index < dayCount; index++) {
+    if (existing[index]) {
+      const retained = existing[index]
+      days.push({
+        ...retained,
+        ...(!retained.date && !retained.label?.trim() ? { label: 'Dag ' + (index + 1) } : {})
+      })
+      continue
+    }
+    const previousDate = days[index - 1]?.date || existing[existing.length - 1]?.date || ''
+    const date = previousDate
+      ? addWeekdays(previousDate, 1)
+      : (startDate ? dateForIndex(startDate, index) : '')
+    days.push({
+      ...createDay(),
+      date,
+      label: date ? '' : 'Dag ' + (index + 1),
+      staff: []
+    })
+  }
+  return days
 }
 
 export const dayDateLabel = date => {
