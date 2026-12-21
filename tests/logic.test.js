@@ -105,3 +105,11 @@ test('three overlapping activities occupy three columns within one day', () => {
   assert.deepEqual([byId.first.col, byId.second.col, byId.third.col].sort(), [0, 1, 2])
   assert.ok(result.every(item => item.col >= 0 && item.col < item.total))
 })
+
+test('start times snap to 15-minute intervals and stay within the timetable', async () => {
+  const { snap } = await import('../src/logic.js')
+  assert.equal(snap(427), 420)
+  assert.equal(snap(433), 435)
+  assert.equal(snap(360), START)
+  assert.equal(snap(1080), END - 15)
+})
