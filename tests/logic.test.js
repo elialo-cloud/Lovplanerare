@@ -81,3 +81,35 @@ test('Swedish public holidays and important eves are identified automatically', 
   assert.equal(getSwedishCalendarInfo('2026-10-31').holidayName, 'Alla helgons dag')
   assert.equal(getSwedishCalendarInfo('2026-12-25').holidayName, 'Juldagen')
 })
+
+test('child counts accept only whole numbers from 0 through 99', () => {
+  const days = normalizeDays([
+    { id: 'zero', children: '0' },
+    { id: 'max', children: '99' },
+    { id: 'decimal', children: '12.5' },
+    { id: 'too-many', children: '9999' },
+    { id: 'negative', children: '-5' },
+    { id: 'empty', children: '' }
+  ])
+  assert.deepEqual(days.map(day => day.children), [0, 99, 0, 0, 0, ''])
+})
+
+test('three overlapping activities occupy three columns within one day', () => {
+  const result = placement([
+    { id: 'first', start: 510, duration: 90 },
+    { id: 'second', start: 540, duration: 60 },
+    { id: 'third', start: 570, duration: 60 }
+  ])
+  const byId = Object.fromEntries(result.map(item => [item.id, item]))
+  assert.deepEqual([byId.first.total, byId.second.total, byId.third.total], [3, 3, 3])
+  assert.deepEqual([byId.first.col, byId.second.col, byId.third.col].sort(), [0, 1, 2])
+  assert.ok(result.every(item => item.col >= 0 && item.col < item.total))
+})
+
+test('start times snap to 15-minute intervals and stay within the timetable', async () => {
+  const { snap } = await import('../src/logic.js')
+  assert.equal(snap(427), 420)
+  assert.equal(snap(433), 435)
+  assert.equal(snap(360), START)
+  assert.equal(snap(1080), END - 15)
+})
