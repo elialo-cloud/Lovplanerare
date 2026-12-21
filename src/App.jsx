@@ -232,7 +232,7 @@ useEffect(()=>{
     skipSaveRef.current=true
     const loaded=sharedPlanData(row.data)
     baselineRef.current=loaded
-    setPlanName(row.name);replaceData(loaded);setActiveId(keepLocalDay(loaded,activeIdRef.current))
+    setPlanName(row.name);replaceData(loaded,{resetHistory:false});setActiveId(keepLocalDay(loaded,activeIdRef.current))
     setCloudStatus('Uppdaterat från en annan person')
     return
    }
@@ -330,7 +330,7 @@ useEffect(()=>{
   if(!saved){
    if(pending&&pending.id===activePlanId){const remoteData=sharedPlanData(pending.data);const merged=mergeConcurrent(baselineRef.current||payload.data,payload.data,remoteData);baselineRef.current=remoteData;versionRef.current=pending.updated_at||null;dirtyRef.current=true;setCloudError('');setCloudStatus('Löser samtidig ändring…');replaceData(merged,{resetHistory:false});if(pending.name!==payload.name)setPlanName(pending.name);return}
    const {data:latest}=await supabase.from('saved_plans').select('id,name,data,updated_at').eq('id',activePlanId).maybeSingle();
-    if(latest){const remoteData=sharedPlanData(latest.data);const merged=mergeConcurrent(baselineRef.current||payload.data,payload.data,remoteData);const retryPayload={name:planNameRef.current.trim()||'Nytt lov',data:merged,updated_at:new Date().toISOString()};savingRef.current=true;const {data:retried,error:retryError}=await supabase.from('saved_plans').update(retryPayload).eq('id',activePlanId).eq('updated_at',latest.updated_at).select().maybeSingle();savingRef.current=false;if(retried){versionRef.current=retried.updated_at||null;baselineRef.current=merged;dirtyRef.current=false;setCloudError('');setCloudStatus('Live – sparat i molnet');setPlans(current=>current.map(p=>p.id===activePlanId?{...p,...retried}:p));replaceData(merged,{resetHistory:false});return}if(retryError)setCloudError(retryError.message)}
+    if(latest){const remoteData=sharedPlanData(latest.data);const merged=mergeConcurrent(baselineRef.current||payload.data,payload.data,remoteData);const retryPayload={name:planNameRef.current.trim()||'Nytt lov',data:merged,updated_at:new Date().toISOString()};savingRef.current=true;const {data:retried,error:retryError}=await supabase.from('saved_plans').update(retryPayload).eq('id',activePlanId).eq('updated_at',latest.updated_at).select().maybeSingle();savingRef.current=false;if(retried){versionRef.current=retried.updated_at||null;baselineRef.current=merged;dirtyRef.current=false;setCloudError('');setCloudStatus('Live – sparat i molnet');setPlans(current=>current.map(p=>p.id===activePlanId?{...p,...retried}:p));skipSaveRef.current=true;replaceData(merged,{resetHistory:false});return}if(retryError)setCloudError(retryError.message)}
     setCloudStatus('Kunde inte synka automatiskt. Dina ändringar finns kvar på den här enheten.');setCloudError('En samtidig ändring kunde inte slås ihop. Försök igen när anslutningen är stabil.');return
   }
   versionRef.current=saved.updated_at||null
