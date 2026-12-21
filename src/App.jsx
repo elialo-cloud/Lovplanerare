@@ -8,15 +8,15 @@ import {
 } from './logic.js'
 
 const emojiGroups=[
- {name:'Skapa & pyssla',keywords:'måla rita pyssel hantverk',items:'🎨 🖍️ 🖌️ ✏️ 🖊️ 📝 📐 📏 ✂️ 🧵 🪡 🧶 🧩 🪄 🖼️ 🏺 🧸 🎭 🎬 🎪'},
- {name:'Sport & rörelse',keywords:'sport idrott träning lek boll fotboll basket tennis simning hockey',items:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🏓 🏸 🥅 🥊 🥋 🛹 🛼 ⛸️ 🎿 🏂 🏋️ 🤸 🤾 🏃 🚴 🧘 🪁'},
+ {name:'Skapa & pyssla',keywords:'skapa pyssel hantverk kreativitet',items:'🎨 🖍️ 🖌️ ✏️ 🖊️ 📝 📐 📏 ✂️ 🧵 🪡 🧶 🧩 🪄 🖼️ 🏺 🧸 🎭 🎬 🎪'},
+ {name:'Sport & rörelse',keywords:'sport idrott träning rörelse',items:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🏓 🏸 🥅 🥊 🥋 🛹 🛼 ⛸️ 🎿 🏂 🏋️ 🤸 🤾 🏃 🚴 🧘 🪁'},
  {name:'Utomhus & natur',keywords:'ute skog natur väder',items:'🌳 🌲 🌴 🌵 🌿 ☘️ 🍀 🌱 🌷 🌻 🌼 🌸 🌺 🪻 🍄 🌞 🌤️ ⛅ 🌈 ☁️ ❄️ ⛄ 🌊 🏕️ 🏖️ 🏞️ 🏔️ 🪨 🌍'},
  {name:'Djur',keywords:'djur husdjur bondgård hund katt fågel häst',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🦋 🐝 🐞 🐢 🐍 🦖 🦕 🐬 🐳 🦈 🐙 🦀 🐌 🐛 🐾'},
  {name:'Mat & fika',keywords:'mat lunch mellis fika frukt',items:'🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥝 🍅 🥑 🥕 🌽 🥒 🥦 🥨 🥐 🍞 🧀 🥚 🍳 🥞 🧇 🥪 🌮 🍕 🍝 🍿 🍪 🍩 🧁 🎂 🍰 🍫 🍬 🍭 🥤 🧃 ☕'},
  {name:'Musik & scen',keywords:'musik dans sång teater',items:'🎵 🎶 🎤 🎧 🎼 🎹 🥁 🪇 🎷 🎺 🪗 🎸 🪕 🎻 💃 🕺 🩰 🎭 🎬 🎟️'},
  {name:'Spel & lek',keywords:'spel brädspel kort leksak',items:'🎲 🃏 🎴 ♟️ 🧩 🪀 🪁 🧸 🪅 🎯 🎳 🪃 🏹 🧱 🪜 🪆 🪄 🎮 🕹️'},
- {name:'Utflykt & fordon',keywords:'resa utflykt transport bil buss',items:'🚗 🚕 🚌 🚎 🚓 🚑 🚒 🚐 🚚 🚲 🛴 🚂 🚆 🚇 ✈️ 🚀 🚁 ⛵ 🚤 🛶 🗺️ 🧭 🎒 🧳'},
- {name:'Bygg & upptäck',keywords:'bygga lego teknik experiment forskning',items:'🧱 🏗️ 🛠️ 🔧 ⚙️ 🔩 🧪 🔬 🔭 🧲 💡 🔦 🪛 🪚 🧰 🤖 🦾 🖥️ 💻 📱 🔋'},
+ {name:'Utflykt & fordon',keywords:'resa utflykt transport',items:'🚗 🚕 🚌 🚎 🚓 🚑 🚒 🚐 🚚 🚲 🛴 🚂 🚆 🚇 ✈️ 🚀 🚁 ⛵ 🚤 🛶 🗺️ 🧭 🎒 🧳'},
+ {name:'Bygg & upptäck',keywords:'bygga bygglek teknik upptäck forskning',items:'🧱 🏗️ 🛠️ 🔧 ⚙️ 🔩 🧪 🔬 🔭 🧲 💡 🔦 🪛 🪚 🧰 🤖 🦾 🖥️ 💻 📱 🔋'},
  {name:'Böcker & lärande',keywords:'läsa skola bok bibliotek lärande',items:'📚 📖 📕 📗 📘 📙 📓 📔 🔖 📰 ✉️ 🖍️ ✏️ 🧮 🔢 🔤 💬 🗣️ 🧠 💭'},
  {name:'Högtider & känslor',keywords:'jul påsk födelsedag fest känslor',items:'🎄 🎅 🤶 🎁 🎉 🎊 🎈 🥳 🎂 🕯️ 🧨 ❤️ 🧡 💛 💚 💙 💜 🤍 🩷 ⭐ 🌟 ✨ 💖'}
 ]
@@ -193,9 +193,9 @@ const emojiLabels={
 const visibleEmojiGroups=emojiGroups.map(group=>{
  const query=normalizeEmojiText(emojiSearch.trim());
  const items=group.items.split(' ').filter(Boolean);
- const categoryTerms=normalizeEmojiText(group.keywords).split(/\\s+/).filter(Boolean);
+ const categoryTerms=normalizeEmojiText(group.keywords).split(/\s+/).filter(Boolean);
  const isCategorySearch=!query||normalizeEmojiText(group.name)===query||categoryTerms.includes(query);
- const matches=isCategorySearch?items:items.filter(emoji=>normalizeEmojiText(emojiLabels[emoji]||'').split(/\\s+/).includes(query));
+ const matches=isCategorySearch?items:items.filter(emoji=>normalizeEmojiText(emojiLabels[emoji]||'').includes(query));
  return {...group,items:matches.join(' ')};
 }).filter(group=>group.items.length>0)
 const dayCalendar=getSwedishCalendarInfo(day?.date)
