@@ -176,7 +176,27 @@ const storedSelected=day?.activities.find(a=>a.id===selectedId)||null
 const selected=activityDraft&&activityDraft.id===storedSelected?.id?activityDraft:storedSelected
 const openActivityEditor=id=>{const activity=day?.activities.find(a=>a.id===id);if(activity){setActivityDraft({...activity,staff:assignedStaff(activity.staff)});setSelectedId(id)}}
 const availableStaff=day?.staff||[]
-const visibleEmojiGroups=emojiGroups.filter(group=>{const query=emojiSearch.trim().toLocaleLowerCase('sv-SE');return !query||group.name.toLocaleLowerCase('sv-SE').includes(query)||group.keywords.toLocaleLowerCase('sv-SE').includes(query)||group.items.includes(query)})
+const emojiLabels={
+ '🎨':'måla rita färg konst skapande','🖍️':'krita rita färglägg','✂️':'sax klippa pyssel','🧵':'sy garn textil',
+ '⚽':'fotboll boll sport','🏀':'basket basketboll','🎾':'tennis','🏐':'volleyboll','🏓':'pingis bordtennis','🏸':'badminton','🥅':'mål sport',
+ '🏊':'simma simning bada','🚴':'cykla cykling','⛷️':'skidor skidåkning','🏂':'snowboard','🤸':'gymnastik rörelse','🛹':'skateboard',
+ '🌳':'träd natur skog','🌲':'gran skog natur','🌻':'solros blomma','🌼':'blomma','🍄':'svamp','🌞':'sol','❄️':'snö vinter',
+ '🐶':'hund valp','🐱':'katt','🐰':'kanin','🦊':'räv','🐻':'björn','🐸':'groda','🐴':'häst','🐮':'ko','🐷':'gris','🦋':'fjäril','🐢':'sköldpadda','🐬':'delfin',
+ '🍎':'äpple frukt mat','🍓':'jordgubbe bär','🍌':'banan frukt','🍕':'pizza mat','🍪':'kaka kaka fika','🧁':'muffins bakning fika','🍰':'tårta fika',
+ '🎵':'musik sång','🎤':'mikrofon sjunga karaoke','🎸':'gitarr musik','🥁':'trummor musik','💃':'dans dansa','🎭':'teater drama',
+ '🎲':'spel tärning','🧩':'pussel spel','🎮':'tv-spel dataspel','🧸':'nalle gosedjur','🎯':'dart mål',
+ '🚗':'bil fordon','🚌':'buss utflykt','🚲':'cykel','✈️':'flygplan resa','🏕️':'camping tält','🗺️':'karta utflykt',
+ '🧱':'lego bygga bygglek','🛠️':'verktyg bygga','🧪':'experiment kemi','🔬':'mikroskop forskning','🤖':'robot teknik',
+ '📚':'böcker läsa bibliotek','📖':'bok läsa','✏️':'penna skriva','🧮':'räkna matte',
+ '🎄':'jul gran','🎅':'tomte jul','🎁':'present paket','🎉':'fest kalas','🎈':'ballong kalas','🎂':'tårta födelsedag','🎃':'pumpa halloween'
+};
+const visibleEmojiGroups=emojiGroups.map(group=>{
+ const query=normalizeEmojiText(emojiSearch.trim());
+ const categoryMatch=!query||normalizeEmojiText(group.name+' '+group.keywords).includes(query);
+ const items=group.items.split(' ').filter(Boolean);
+ const matches=categoryMatch?items:items.filter(emoji=>normalizeEmojiText(emojiLabels[emoji]||'').includes(query));
+ return {...group,items:matches.join(' ')};
+}).filter(group=>group.items.length>0)
 const dayCalendar=getSwedishCalendarInfo(day?.date)
 const dayIsRed=!!day?.redDay||dayCalendar.isRedDay
 useEffect(()=>{
@@ -415,7 +435,7 @@ const previewHoliday=()=>{
  groups.forEach((group,weekIndex)=>{
   const pageTop=weekIndex*pageHeight;
   ctx.fillStyle='#263c2e';ctx.font='900 38px Nunito,Arial';ctx.fillText(holidayName,35,pageTop+48,Math.max(100,width-70));
-  ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' dagar · '+groups.length+' veckor · '+(weekIndex+1)+'/'+groups.length,37,pageTop+80);
+  ctx.fillStyle='#647568';ctx.font='700 18px Nunito,Arial';ctx.fillText(days.length+' '+(days.length===1?'dag':'dagar')+' · '+groups.length+' '+(groups.length===1?'vecka':'veckor')+' · '+(weekIndex+1)+'/'+groups.length,37,pageTop+80);
   const weekTop=pageTop+105;
   const gridTop=weekTop+145;
   const weekDate=group.key.startsWith('utan-datum-')?null:new Date(group.key+'T12:00:00Z');
@@ -486,7 +506,7 @@ return <div className="app">
 <header className="topbar"><div className="brand"><span>📋</span><b>Lovplaneraren</b></div><div className="topRight"><span className="cloudSaveStatus" title={cloudError}>{cloudStatus}</span>{cloudError&&<span className="cloudErrorText" title={cloudError}>⚠ {cloudError}</span>}<select className="savedPlanSelect" aria-label="Välj sparat lov" value={activePlanId||''} onChange={e=>openPlan(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><input className="planNameInput" aria-label="Namn på sparat lov" value={planName} onChange={e=>setPlanName(e.target.value)} placeholder="Namn på lovet"/><button className="newPlanButton" onClick={createPlan}><Plus size={16}/> Nytt lov</button><button className="printButton" onClick={previewHoliday}><ImageDown size={18}/> Förhandsvisa lovet</button></div></header>
 <div className="dayTabs">
  <div className="dayTabsTop">
-  <div className="dayTabsLabel"><CalendarDays size={19}/><b>Välj dag</b><span>{data.days.length} dagar</span></div>
+  <div className="dayTabsLabel"><CalendarDays size={19}/><b>Välj dag</b><span>{data.days.length} {data.days.length===1?'dag':'dagar'}</span></div>
   <div className="dayTabList">{data.days.map((d,i)=><div className="dayTabItem" key={d.id}>
    <button className={d.id===day.id?'dayTab active':'dayTab'} onClick={()=>{setActiveId(d.id);setSelectedId(null)}}><span>{d.label?.trim()||dayDateLabel(d.date)||'Välj datum'}</span><small>{d.date?(d.label?.trim()?dayDateLabel(d.date)+' · ':'')+'v. '+dayWeekNumber(d.date)+' · ':''}{getSwedishCalendarInfo(d.date).isRedDay?'🔴 '+getSwedishCalendarInfo(d.date).holidayName+' · ':d.redDay?'🔴 Röd dag · ':''}{getSwedishCalendarInfo(d.date).note?getSwedishCalendarInfo(d.date).note+' · ':''}{d.activities.length?d.activities.length+' aktiviteter':'Planera dag'}</small></button>
    <button type="button" className="editDayTabButton" aria-label={'Ändra '+dayDisplayName(d,i)} title="Ändra dag eller datum" onClick={()=>{setActiveId(d.id);setEditDayId(d.id);setEditDayLabel(d.label||'');setEditDayDate(d.date||'');setShowEditDay(true)}}><Pencil size={14}/></button>
@@ -519,7 +539,7 @@ return <div className="app">
 <div className="assignedStaffField"><span>Ansvarig personal</span><p>Välj en eller flera personer</p><div className="assignedStaffOptions">{availableStaff.map(name=><label key={name} className="assignedStaffOption"><input type="checkbox" checked={assignedStaff(selected.staff).includes(name)} onChange={e=>{const current=assignedStaff(selected.staff);updateSelected({staff:e.target.checked?[...current,name]:current.filter(person=>person!==name)})}}/><span>{name}</span></label>)}</div>{!availableStaff.length&&<small>Lägg till personal under ”Personal som jobbar” för att kunna välja ansvarig här.</small>}</div>
  <div className="emojiPickerField"><label htmlFor="activity-emoji-search">Sök bland emojis</label><input id="activity-emoji-search" type="search" value={emojiSearch} onChange={e=>setEmojiSearch(e.target.value)} placeholder="Sök t.ex. fotboll, hund, måla eller jul..."/><div className="emojiPickerResults">{visibleEmojiGroups.length?visibleEmojiGroups.map(group=><div className="emojiGroup" key={group.name}><b>{group.name}</b><div className="emojiPickerGrid">{group.items.split(' ').filter(Boolean).map(emoji=><button type="button" key={emoji} className={selected.emoji===emoji?'emojiChoice active':'emojiChoice'} aria-label={'Välj '+emoji} aria-pressed={selected.emoji===emoji} onClick={()=>updateSelected({emoji})}>{emoji}</button>)}</div></div>):<p className="emojiNoResults">Inga emojis hittades. Prova ett annat ord.</p>}</div></div>
  <label>Starttid<input type="text" inputMode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" defaultValue={clock(selected.start)} onBlur={e=>{const match=/^(\d{1,2}):([0-5]\d)$/.exec(e.target.value.trim());if(match){const h=Number(match[1]),m=Number(match[2]);if(h<=23)updateSelected({start:snap(h*60+m)});else e.target.value=clock(selected.start)}else e.target.value=clock(selected.start)}}/></label>
- <label>Hur länge?<select value={selected.duration} onChange={e=>updateSelected({duration:Number(e.target.value)})}>{[15,30,45,60,90,120,150,180,240].map(n=><option key={n} value={n}>{n<60?n+' minuter':n/60+' timme'+(n>60?'r':'')}</option>)}</select></label>
+ <label>Hur länge?<select value={selected.duration} onChange={e=>updateSelected({duration:Number(e.target.value)})}>{[15,30,45,60,90,120,150,180,240].map(n=><option key={n} value={n}>{n<60?n+' minuter':n/60+' '+(n===60?'timme':'timmar')}</option>)}</select></label>
   </div>
  <div className="activityModalActions"><button className="deleteActivity" onClick={()=>deleteSelectedActivity()}><Trash2 size={17}/> Ta bort från schemat</button><button className="doneActivity" onClick={commitSelectedActivity}><Check size={18}/> Spara ändringar</button></div>
 </section></div>}
