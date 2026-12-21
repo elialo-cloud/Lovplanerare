@@ -11,7 +11,7 @@ const emojiGroups=[
  {name:'Skapa & pyssla',keywords:'skapa pyssel hantverk kreativitet',items:'🎨 🖍️ 🖌️ ✏️ 🖊️ 📝 📐 📏 ✂️ 🧵 🪡 🧶 🧩 🪄 🖼️ 🏺 🧸 🎭 🎬 🎪'},
  {name:'Sport & rörelse',keywords:'sport idrott träning rörelse',items:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🏓 🏸 🥅 🥊 🥋 🛹 🛼 ⛸️ 🎿 🏂 🏋️ 🤸 🤾 🏃 🚴 🧘 🪁'},
  {name:'Utomhus & natur',keywords:'ute skog natur väder',items:'🌳 🌲 🌴 🌵 🌿 ☘️ 🍀 🌱 🌷 🌻 🌼 🌸 🌺 🪻 🍄 🌞 🌤️ ⛅ 🌈 ☁️ ❄️ ⛄ 🌊 🏕️ 🏖️ 🏞️ 🏔️ 🪨 🌍'},
- {name:'Djur',keywords:'djur husdjur bondgård hund katt fågel häst',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🦋 🐝 🐞 🐢 🐍 🦖 🦕 🐬 🐳 🦈 🐙 🦀 🐌 🐛 🐾'},
+ {name:'Djur',keywords:'djur husdjur bondgård',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🦋 🐝 🐞 🐢 🐍 🦖 🦕 🐬 🐳 🦈 🐙 🦀 🐌 🐛 🐾'},
  {name:'Mat & fika',keywords:'mat lunch mellis fika frukt',items:'🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥝 🍅 🥑 🥕 🌽 🥒 🥦 🥨 🥐 🍞 🧀 🥚 🍳 🥞 🧇 🥪 🌮 🍕 🍝 🍿 🍪 🍩 🧁 🎂 🍰 🍫 🍬 🍭 🥤 🧃 ☕'},
  {name:'Musik & scen',keywords:'musik dans sång teater',items:'🎵 🎶 🎤 🎧 🎼 🎹 🥁 🪇 🎷 🎺 🪗 🎸 🪕 🎻 💃 🕺 🩰 🎭 🎬 🎟️'},
  {name:'Spel & lek',keywords:'spel brädspel kort leksak',items:'🎲 🃏 🎴 ♟️ 🧩 🪀 🪁 🧸 🪅 🎯 🎳 🪃 🏹 🧱 🪜 🪆 🪄 🎮 🕹️'},
