@@ -2594,3 +2594,27 @@
 .childrenFieldError{flex-basis:100%;margin:2px 0 0 4px}
 .timeInputHint{display:block;margin:-8px 0 12px;color:#718176;font-size:11px;line-height:1.4;font-weight:700}
 @media(max-width:700px){.childrenFieldError{grid-column:1/-1;margin-left:4px}}
+
+
+/* Phase 4: PIN feedback, loading lock and accessible preview controls. */
+.pinErrorBanner{padding:11px 15px;border:1px solid #efc6bf;border-radius:10px;background:#fff0ed;color:#9e342b;font-size:13px;font-weight:800;line-height:1.4}
+.pagePinError{margin:12px clamp(12px,3vw,48px) 0}
+input[style*="text-security"]{-webkit-text-security:disc!important}
+.previewZoomControls{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.previewZoomControls button{min-width:42px;min-height:38px;padding:7px 12px;border:1px solid #dce6de;border-radius:9px;background:#f7faf7;color:#365b40;font-weight:900}
+.previewZoomControls button:hover{background:#eaf3eb}
+.previewZoomControls span{min-width:48px;text-align:center;color:#53675a;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.downloadFeedback{margin:0;color:#347346;font-size:12px;font-weight:800}
+.imagePreviewFrame{overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.imagePreviewFrame img{transition:width .12s ease}
+@media(max-width:600px){
+ .imagePreviewModal{min-height:0}
+ .imagePreviewModal .editHeading h2{font-size:18px}
+ .imagePreviewModal .editHeading p{font-size:11px}
+ .previewZoomControls{gap:5px}
+ .previewZoomControls button{min-width:40px;min-height:42px;padding:7px 9px}
+ .imagePreviewFrame{max-height:62dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+ .imagePreviewModal .activityModalActions{flex-wrap:wrap}
+ .imagePreviewModal .activityModalActions button{flex:1 1 130px!important}
+ .pagePinError{margin:10px 12px 0}
+}
